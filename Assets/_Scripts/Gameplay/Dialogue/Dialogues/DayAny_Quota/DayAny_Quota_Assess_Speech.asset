@@ -15,7 +15,7 @@ MonoBehaviour:
   _dialogueType: 0
   _dialogueEvent: 10001
   _phrases:
-  - _text: Ah, you're back! The day is done, the sawdust settled.
+  - _text: Your toil; measured by the fullness of the hourglass
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -30,7 +30,7 @@ MonoBehaviour:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: Let's see what time you've saved, and what you've left unsettled.
+  - _text: 'It''s quite simple really, it''s a fail or pass... '
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -39,21 +39,6 @@ MonoBehaviour:
     _fasterTextSpeed: 16
     _startOfPhraseWait: 0.1
     _endOfPhraseWait: 1
-    _closeTextBox: 0
-    _playAnimAtEnd: 0
-    _characterAnimation:
-      _character: 2
-      _animationType: 1
-      _loop: 0
-  - _text: Every second counts, you see... so, to the hourglass with thee!
-    _receiveInput: 0
-    _isSkipable: 0
-    _isAuto: 1
-    _instantText: 0
-    _textSpeed: 50
-    _fasterTextSpeed: 16
-    _startOfPhraseWait: 0.1
-    _endOfPhraseWait: 1.5
     _closeTextBox: 1
     _playAnimAtEnd: 0
     _characterAnimation:

@@ -36,12 +36,15 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_GoToSleep,
         DayAny_FinishWork, 
         DayAny_EndOfDayQuotaCheck,
+
+        DayAny_EndOfWorkingDay_Banking
     }
 
     public enum EActionSequencePauseReason : uint
     {
         None = 0,
         Dialogue,
+        Banking,
     }
 
     // this is the manager that deals with all the animation timelines and cutscenes that can be triggered

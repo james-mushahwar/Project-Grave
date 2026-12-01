@@ -333,6 +333,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Day0_GoToSleep, PlayerSleep);
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_GoToSleep, PlayerSleep);
 
+
             if (GameStateManager.Instance.IsPlayingFullGame)
             {
                 if (GameStateManager.Instance.IsSkippingToDayLoop)

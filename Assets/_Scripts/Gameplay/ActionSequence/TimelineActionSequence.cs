@@ -1,4 +1,5 @@
-﻿using _Scripts._Game.Dialogue;
+﻿using System.Collections.Generic;
+using _Scripts._Game.Dialogue;
 using _Scripts._Game.Sequencer;
 using _Scripts._Game.Sequencer.Dialogue;
 using _Scripts.Gameplay.Animate.JitterAnimation;
@@ -256,11 +257,61 @@ namespace _Scripts.Gameplay.ActionSequence {
             }
         }
 
+
+        public void Dialogue_StartSequenceable_Event(Sequenceable seq, bool pause = false)
+        {
+            if (seq == null)
+            {
+                Debug.LogError("Cannot start dialogue: no Sequenceable is attached to " + name, this);
+                return;
+            }
+
+            if (pause)
+            {
+                if (!(seq is SequenceableGroup group) || group.OnFinishedPauseReason != EActionSequencePauseReason.Dialogue)
+                {
+                    Debug.LogError("Cannot pause for dialogue: the Sequenceable must be a group configured to resume dialogue.", this);
+                    return;
+                }
+
+                if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
+                {
+                    Debug.LogError("Cannot pause the action sequence for dialogue on " + name, this);
+                    return;
+                }
+            }
+
+            if (!SequencerManager.Instance.TryRegisterSequence(seq, new SequenceSettings()))
+            {
+                Debug.LogError("Cannot start dialogue: the Sequenceable is already registered on " + name, this);
+                if (pause && !ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue))
+                {
+                    Debug.LogError("Could not resume the action sequence after dialogue failed to start on " + name, this);
+                }
+            }
+        }
+
         public void DIalogue_SawBodyPrompt_Event()
         {
             if (MorgueManager.Instance.IsTutorialDay)
             {
                 DialogueManager.Instance.TryPlayDialogue(EDialogueEvent.Day0_SawBody_Prompt);
+            }
+        }
+
+        //Day any/loop events
+        public void DayAny_EndOfWorkingDayBanking_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Banking))
+            {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_Banking))
+            {
+                Debug.LogError("Cannot start the banking sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
             }
         }
 

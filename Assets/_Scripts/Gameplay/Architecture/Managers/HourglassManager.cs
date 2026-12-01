@@ -1,4 +1,6 @@
 ﻿using _Scripts.Gameplay.Architecture.Hourglass;
+using _Scripts.Gameplay.Player.Controller;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -69,6 +71,27 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _hourglassSelector = FindAnyObjectByType<HourglassSelector>();
 
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_Banking, EndOfWorkingDayBanking);
+        }
+
+        public IEnumerator EndOfWorkingDayBanking()
+        {
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+
+            _hourglassSelector.IsScriptedControl = true;
+            pc.RequestPlayerControllerState(EPlayerControllerState.Hourglass);
+
+            yield return _hourglassSelector.WaitForBankingComplete();
+
+            _hourglassSelector.IsScriptedControl = false;
+            pc.RequestPlayerControllerState(EPlayerControllerState.Normal);
+
+            while (CameraManager.Instance.IsCameraInTransition())
+            {
+                yield return null;
+            }
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
         }
 
         public virtual void ManagedTick() 
