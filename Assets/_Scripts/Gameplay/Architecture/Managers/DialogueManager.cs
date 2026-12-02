@@ -21,6 +21,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         private Dictionary<EDialogueEvent, TextSequenceable> _lastPlayedDialogues = new Dictionary<EDialogueEvent, TextSequenceable>();
 
         private Dictionary<EDialogueType, Task> _dialogueTasks = new Dictionary<EDialogueType, Task>();
+        private Dictionary<EDialogueType, TextSequenceable> _dialogueTaskSequences = new Dictionary<EDialogueType, TextSequenceable>();
 
         private Dictionary<EDialogueEvent, bool> _dialoguePlayedDictionary = new Dictionary<EDialogueEvent, bool>();
 
@@ -171,6 +172,26 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
         }
 
+        public bool IsPlayingDialogue(EDialogueEvent dialogueEvent)
+        {
+            if (dialogueEvent == EDialogueEvent.None)
+            {
+                return false;
+            }
+
+            foreach (TextSequenceable sequence in _dialogueTaskSequences.Values)
+            {
+                if (sequence != null && sequence.ScriptableDialogue != null &&
+                    sequence.ScriptableDialogue.DialogueEvent == dialogueEvent &&
+                    sequence.IsStarted() && !sequence.IsComplete())
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool IsDialogueActive()
         {
             bool anyActive = false;
@@ -189,7 +210,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             return anyActive;
         }
 
-        public Task PostText<T>(T text, EDialogueType dialogueType)
+        public Task PostText<T>(T text, EDialogueType dialogueType, TextSequenceable sequence = null)
         {
             // recieve a post request 
             TMP_Text textBox = GetDialogueTextBox(dialogueType);
@@ -254,6 +275,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     }
                 }
             } 
+
+            if (returnTask != null)
+            {
+                _dialogueTaskSequences[dialogueType] = sequence;
+            }
 
             dialogueObject.SetActive(true);
 

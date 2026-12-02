@@ -333,6 +333,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Day0_GoToSleep, PlayerSleep);
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_GoToSleep, PlayerSleep);
 
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_DailyQuota, EndOfWorkingDay_DailyBalanceCheck);
 
             if (GameStateManager.Instance.IsPlayingFullGame)
             {
@@ -1097,6 +1098,33 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             return true;
         }
         #endregion
-    }
 
+        #region Quotas
+        public IEnumerator EndOfWorkingDay_DailyBalanceCheck()
+        {
+            bool dailyQuotaMet = HourglassManager.Instance.MetDailyQuota();
+
+            EDialogueEvent dialogueEvent = dailyQuotaMet
+                ? EDialogueEvent.DayAny_Quota_DayMet_Speech
+                : EDialogueEvent.DayAny_Quota_DayMissed_Speech;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start daily balance check dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+            {
+                yield return null;
+            }
+
+            if (dailyQuotaMet)
+            {
+                Debug.LogWarning("Congratulations you met your daily target - here's a reward");
+            }
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+        }
+        #endregion
+    }
 }

@@ -315,6 +315,41 @@ namespace _Scripts.Gameplay.ActionSequence {
             }
         }
 
+        public void DayAny_EndOfWorkingDay_DailyBalanceCheck_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
+            {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_DailyQuota))
+            {
+                Debug.LogError("Cannot start the banking sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
+            }
+        }
+
+        public void DayAny_EndOfWorkingDay_DeadlineBalanceCheck_Event()
+        {
+            HourglassManager hourglassManager = HourglassManager.Instance;
+            if (!hourglassManager.IsLastDayOfWeek)
+            {
+                return;
+            }
+
+            EDialogueEvent dialogueEvent = hourglassManager.MetWeeklyQuota()
+                ? EDialogueEvent.DayAny_Quota_WeekMet_Speech
+                : EDialogueEvent.DayAny_Quota_WeekFailed_Speech;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            hourglassManager.ResetWeek();
+        }
+
         public void Player_Drowsy_Event()
         {
             PlayerManager.Instance.CurrentPlayerController.TriggerDrowsy();

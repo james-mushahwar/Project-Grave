@@ -37,7 +37,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_FinishWork, 
         DayAny_EndOfDayQuotaCheck,
 
-        DayAny_EndOfWorkingDay_Banking
+        DayAny_EndOfWorkingDay_Banking,
+
+        DayAny_EndOfWorkingDay_DailyQuota,
+        DayAny_EndOfWorkingDay_DeadlineQuota,
     }
 
     public enum EActionSequencePauseReason : uint

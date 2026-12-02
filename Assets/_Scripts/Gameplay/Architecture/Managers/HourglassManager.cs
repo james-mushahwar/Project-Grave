@@ -72,6 +72,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             _hourglassSelector = FindAnyObjectByType<HourglassSelector>();
 
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_Banking, EndOfWorkingDayBanking);
+
         }
 
         public IEnumerator EndOfWorkingDayBanking()

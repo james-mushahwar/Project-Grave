@@ -52,7 +52,7 @@ namespace _Scripts._Game.Sequencer.Dialogue{
                 return;
             }
 
-            _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType);
+            _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this);
             _phrasesIndex++;
             if (_taskRef == null)
             {
@@ -111,7 +111,7 @@ namespace _Scripts._Game.Sequencer.Dialogue{
                     return;
                 }
 
-                _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType);
+                _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this);
                 _phrasesIndex++;
                 if (_taskRef == null)
                 {
