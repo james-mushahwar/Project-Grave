@@ -4,6 +4,7 @@ using _Scripts._Game.UI.Dialogue;
 using UnityEngine;
 using TMPro;
 using _Scripts._Game.Sequencer.Dialogue;
+using _Scripts._Game.Sequencer;
 using System;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
@@ -210,6 +211,42 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             return anyActive;
         }
 
+        public void StopActiveDialogue()
+        {
+            foreach (EDialogueType dialogueType in new List<EDialogueType>(_dialogueTasks.Keys))
+            {
+                _dialogueTasks.TryGetValue(dialogueType, out Task task);
+                _dialogueTaskSequences.TryGetValue(dialogueType, out TextSequenceable sequence);
+
+                if (task == null && (sequence == null || !sequence.IsStarted() || sequence.IsComplete()))
+                {
+                    continue;
+                }
+
+                if (sequence != null && sequence.IsStarted() && !sequence.IsComplete())
+                {
+                    if (SequencerManager.Instance == null || !SequencerManager.Instance.StopDialogueSequence(sequence))
+                    {
+                        sequence.Stop();
+                    }
+                }
+
+                task?.Stop();
+                _dialogueTasks[dialogueType] = null;
+                _dialogueTaskSequences.Remove(dialogueType);
+
+                if (_textGameObjectDictionary.TryGetValue(dialogueType, out GameObject dialogueObject) && dialogueObject != null)
+                {
+                    dialogueObject.SetActive(false);
+                }
+
+                if (_textBoxDictionary.TryGetValue(dialogueType, out TMP_Text textBox) && textBox != null)
+                {
+                    textBox.text = "";
+                }
+            }
+        }
+
         public Task PostText<T>(T text, EDialogueType dialogueType, TextSequenceable sequence = null)
         {
             // recieve a post request 
@@ -313,7 +350,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             Debug.Log("DIALOGUE TASK FIN");
         }
 
-        public bool TryPlayDialogue(EDialogueEvent dialogueEvent)
+        public bool TryPlayDialogue(EDialogueEvent dialogueEvent, bool interruptCurrent = false)
         {
             if (CanPlayDialogue(dialogueEvent) == false)
             {
@@ -323,6 +360,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             if (_dialoguesDictionary.TryGetValue(dialogueEvent, out List<TextSequenceable> dialogues) && dialogues.Count > 0)
             {
                 TextSequenceable ts = GetNextDialogue(dialogueEvent, dialogues);
+                if (interruptCurrent)
+                {
+                    StopActiveDialogue();
+                }
+
                 if (!ts.StartTask())
                 {
                     return false;

@@ -225,36 +225,7 @@ namespace _Scripts.Gameplay.ActionSequence {
         public void Dialogue_StartSequenceable_Event(bool pause = false)
         {
             Sequenceable seq = GetComponent<Sequenceable>();
-
-            if (seq == null)
-            {
-                Debug.LogError("Cannot start dialogue: no Sequenceable is attached to " + name, this);
-                return;
-            }
-
-            if (pause)
-            {
-                if (!(seq is SequenceableGroup group) || group.OnFinishedPauseReason != EActionSequencePauseReason.Dialogue)
-                {
-                    Debug.LogError("Cannot pause for dialogue: the Sequenceable must be a group configured to resume dialogue.", this);
-                    return;
-                }
-
-                if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
-                {
-                    Debug.LogError("Cannot pause the action sequence for dialogue on " + name, this);
-                    return;
-                }
-            }
-
-            if (!SequencerManager.Instance.TryRegisterSequence(seq, new SequenceSettings()))
-            {
-                Debug.LogError("Cannot start dialogue: the Sequenceable is already registered on " + name, this);
-                if (pause && !ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue))
-                {
-                    Debug.LogError("Could not resume the action sequence after dialogue failed to start on " + name, this);
-                }
-            }
+            Dialogue_StartSequenceable_Event(seq, pause);
         }
 
 
@@ -266,27 +237,27 @@ namespace _Scripts.Gameplay.ActionSequence {
                 return;
             }
 
-            if (pause)
+            if (pause && (!(seq is SequenceableGroup group) || group.OnFinishedPauseReason != EActionSequencePauseReason.Dialogue))
             {
-                if (!(seq is SequenceableGroup group) || group.OnFinishedPauseReason != EActionSequencePauseReason.Dialogue)
-                {
-                    Debug.LogError("Cannot pause for dialogue: the Sequenceable must be a group configured to resume dialogue.", this);
-                    return;
-                }
-
-                if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
-                {
-                    Debug.LogError("Cannot pause the action sequence for dialogue on " + name, this);
-                    return;
-                }
+                Debug.LogError("Cannot pause for dialogue: the Sequenceable must be a group configured to resume dialogue.", this);
+                return;
             }
 
             if (!SequencerManager.Instance.TryRegisterSequence(seq, new SequenceSettings()))
             {
                 Debug.LogError("Cannot start dialogue: the Sequenceable is already registered on " + name, this);
-                if (pause && !ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue))
+                return;
+            }
+
+            DialogueManager.Instance.StopActiveDialogue();
+
+            if (pause)
+            {
+                if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
                 {
-                    Debug.LogError("Could not resume the action sequence after dialogue failed to start on " + name, this);
+                    Debug.LogError("Cannot pause the action sequence for dialogue on " + name, this);
+                    SequencerManager.Instance.TryUnregisterSequence(seq, null);
+                    return;
                 }
             }
         }

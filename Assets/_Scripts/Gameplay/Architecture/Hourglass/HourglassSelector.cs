@@ -15,6 +15,8 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
     {
         [SerializeField]
         private FVirtualCamera _overviewCamera;
+        [SerializeField]
+        private FVirtualCamera _receptionistCamera;
 
         #region Visuals
         [SerializeField]
@@ -41,12 +43,15 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
         [SerializeField]
         private float _scriptedFillHourglassWaitInterval = 0.1f; // faster banking when an action sequence drives the hourglass
         private float _fillRemainingWait = 1.0f;
+
+
         public bool IsFillingHourglass { get; private set; }
 
         // when true an action sequence owns the hourglass view, so the player can't navigate or leave it
         public bool IsScriptedControl { get; set; }
 
         public bool CanTick { get; set; }
+        public FVirtualCamera ReceptionistCamera { get => _receptionistCamera; }
 
         // waits for the hourglass view to be active, then until all unbanked time has been poured into the hourglass
         public IEnumerator WaitForBankingComplete()
@@ -88,6 +93,7 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
         {
             RuntimeID = GetComponent<RuntimeID>();
             CameraManager.Instance.AssignVirtualCameraType(RuntimeID, EVirtualCameraType.Hourglass_Selection_Overview, _overviewCamera.VirtualCamera);
+            CameraManager.Instance.AssignVirtualCameraType(RuntimeID, EVirtualCameraType.Receptionist_FrontDesk, _receptionistCamera.VirtualCamera);
 
             _playerHourglass.Setup();
         }

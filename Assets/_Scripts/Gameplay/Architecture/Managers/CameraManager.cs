@@ -46,6 +46,9 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         //Hourglasses
         Hourglass_Selection_Overview = 500,
+
+        //Receptionist
+        Receptionist_FrontDesk = 600,
         // Generic
         General_Default = 10000,
         General_Operation
@@ -290,11 +293,14 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     }
                 }
                 bool activate = false;
+
+                
+
                 if (vCam != null)
                 {
                     activate = ActivateVirtualCamera(vCam);
                 }
-                else if (ActionSequenceManager.Instance.LockPlay == false )
+                else if (ActionSequenceManager.Instance.LockPlay == false)                
                 {
                     activate = ActivateVirtualCamera(id, vCamType);
                 }
@@ -376,6 +382,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             return vCam;
         }
 
+        // Explicit view change that bypasses the controller-state/LockPlay logic in ManagedTick.
+        // Note: while no LockPlay sequence is active, ManagedTick will switch back to the camera for the current controller state.
         public bool ActivateVirtualCamera(RuntimeID runtimeID, EVirtualCameraType cameraType)
         {
             bool activated = false;
@@ -420,7 +428,6 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
                 _cameraTransitionBuffer = true;
                 activated = true;
-                //_currentVCamType = cameraType;
             }
             
             return activated;

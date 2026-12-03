@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using _Scripts.Gameplay.Architecture.Managers;
 using _Scripts.Gameplay.General.Identification;
+using _Scripts._Game.Sequencer.Dialogue;
 using UnityEngine;
 
 namespace _Scripts._Game.Sequencer{
@@ -56,6 +57,37 @@ namespace _Scripts._Game.Sequencer{
                     Debug.LogError("Could not resume the action sequence after sequence group " + name, this);
                 }
             }
+        }
+
+        public bool ContainsActiveDialogue(TextSequenceable dialogue)
+        {
+            if (!_isStarted)
+            {
+                return false;
+            }
+
+            Sequenceable current = GetCurrentSequence();
+            if (current == dialogue)
+            {
+                return dialogue.IsStarted();
+            }
+
+            return current is SequenceableGroup group && group.ContainsActiveDialogue(dialogue);
+        }
+
+        public void StopActiveDialogue()
+        {
+            Sequenceable current = GetCurrentSequence();
+            if (current is SequenceableGroup group)
+            {
+                group.StopActiveDialogue();
+            }
+            else if (current != null && current.IsStarted())
+            {
+                current.Stop();
+            }
+
+            Stop();
         }
 
         public override void Tick()

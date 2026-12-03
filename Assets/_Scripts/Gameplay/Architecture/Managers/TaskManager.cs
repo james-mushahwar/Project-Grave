@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
-
     /// TaskManager.cs
     /// https://raw.githubusercontent.com/krockot/Unity-TaskManager/master/TaskManager.cs
     /// This is a convenient coroutine API for Unity.

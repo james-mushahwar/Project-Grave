@@ -5,6 +5,7 @@ using _Scripts._Game.Sequencer;
 using System;
 using _Scripts._Game.Sequencer.Triggers;
 using _Scripts.Gameplay.Architecture.Managers;
+using _Scripts._Game.Sequencer.Dialogue;
 
 namespace _Scripts._Game.Sequencer{
     
@@ -74,6 +75,11 @@ namespace _Scripts._Game.Sequencer{
 
             foreach (var sequence in activeSequencesCopy)
             {
+                if (!_activeSequences.Contains(sequence))
+                {
+                    continue;
+                }
+
                 if (sequence.IsStarted() == false)
                 {
                     sequence.Begin();
@@ -173,6 +179,28 @@ namespace _Scripts._Game.Sequencer{
             }
 
             return unregister;
+        }
+
+        public bool StopDialogueSequence(TextSequenceable dialogue)
+        {
+            foreach (Sequenceable sequence in new List<Sequenceable>(_activeSequences))
+            {
+                if (sequence == dialogue)
+                {
+                    TryUnregisterSequence(sequence, null);
+                    dialogue.Stop();
+                    return true;
+                }
+
+                if (sequence is SequenceableGroup group && group.ContainsActiveDialogue(dialogue))
+                {
+                    TryUnregisterSequence(group, null);
+                    group.StopActiveDialogue();
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

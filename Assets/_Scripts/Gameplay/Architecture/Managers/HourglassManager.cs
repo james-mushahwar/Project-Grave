@@ -79,17 +79,39 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
-            _hourglassSelector.IsScriptedControl = true;
-            pc.RequestPlayerControllerState(EPlayerControllerState.Hourglass);
-
-            yield return _hourglassSelector.WaitForBankingComplete();
-
-            _hourglassSelector.IsScriptedControl = false;
-            pc.RequestPlayerControllerState(EPlayerControllerState.Normal);
-
-            while (CameraManager.Instance.IsCameraInTransition())
+            bool anythingToFill = CollectibleManager.Instance.Currency > 0;
+            
+            if (anythingToFill)
             {
-                yield return null;
+                _hourglassSelector.IsScriptedControl = true;
+                pc.RequestPlayerControllerState(EPlayerControllerState.Hourglass);
+
+                CameraManager.Instance.ActivateVirtualCamera(_hourglassSelector.RuntimeID, EVirtualCameraType.Hourglass_Selection_Overview);
+
+                yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
+
+                while (CameraManager.Instance.IsCameraInTransition())
+                {
+                    yield return null;
+                }
+
+                yield return _hourglassSelector.WaitForBankingComplete();
+
+                _hourglassSelector.IsScriptedControl = false;
+                pc.RequestPlayerControllerState(EPlayerControllerState.Normal);
+
+                CameraManager.Instance.ActivateVirtualCamera(_hourglassSelector.ReceptionistCamera.VirtualCamera);
+
+                yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
+
+                while (CameraManager.Instance.IsCameraInTransition())
+                {
+                    yield return null;
+                }
+            }
+            else
+            {
+                yield return TaskManager.Instance.WaitForSecondsPool.Get(0.1f);
             }
 
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);

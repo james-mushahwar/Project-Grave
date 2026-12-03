@@ -69,6 +69,7 @@ namespace _Scripts.Gameplay.Animate.Receptionist {
                 _param_Interact_Hash = Animator.StringToHash("interact?");
                 _param_Talking_Hash = Animator.StringToHash("talking?");
             }
+
         }
 
         public override bool TryPlayAnimation(EMorgueCharacterAnimationType animType, bool loop)

@@ -6809,6 +6809,9 @@ MonoBehaviour:
   _overviewCamera:
     _camType: 500
     _virtualCamera: {fileID: 1883388685}
+  _receptionistCamera:
+    _camType: 600
+    _virtualCamera: {fileID: 1592009526}
   _minimumHourglassQuota: {fileID: 1841560055}
   _exceptionalPerformanceReward: {fileID: 299520712}
   _playerHourglass: {fileID: 937385894}
