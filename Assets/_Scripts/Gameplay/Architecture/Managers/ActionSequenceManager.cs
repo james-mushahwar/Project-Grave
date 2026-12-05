@@ -41,6 +41,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         DayAny_EndOfWorkingDay_DailyQuota,
         DayAny_EndOfWorkingDay_DeadlineQuota,
+
+        DayAny_ChooseDeadline,
+        DayAny_ChooseDeadline_Intro,
+        DayAny_ChooseDeadline_ShowChoices,
+        DayAny_ChooseDeadline_Summary,
     }
 
     public enum EActionSequencePauseReason : uint
@@ -327,6 +332,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             else if (seqEvent == EActionSequenceEvent.Day1_QuotaExplanation)
             {
                 canPlay = MorgueManager.Instance.DayCount == 1 && (JustStartedDay);
+            }
+
+            //Day any
+            else if (seqEvent == EActionSequenceEvent.DayAny_ChooseDeadline)
+            {
+                canPlay = !isTutorialDay && 
+                ContractsManager.Instance.IsDeadlineContractActive == false && 
+                MorgueManager.Instance.WorkdDoneForDay == false;
             }
 
             return canPlay && GameStateManager.Instance.IsPlayingFullGame;

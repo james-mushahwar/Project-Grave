@@ -39,8 +39,31 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public List<EMorgueBodyPart> _bodyPart;
     }
 
+    public interface IMorgueContract
+    {
+        bool Active { get; }
+        bool IsCompleted();
+        void ActivateContract(bool set);
+        void CompleteContract();
+    }
+
     [Serializable]
-    public class MorgueContract
+    public abstract class MorgueContractBase : IMorgueContract
+    {
+        private bool _active;
+        private bool _completed;
+
+        public bool Active => _active;
+
+        public bool IsCompleted() => _completed;
+
+        public void ActivateContract(bool set) => _active = set;
+
+        public void CompleteContract() => _completed = true;
+    }
+
+    [Serializable]
+    public class MorgueContract : MorgueContractBase
     {
         private string _uid;
         [SerializeField]
@@ -61,14 +84,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         private Texture2D _contractPicture;
 
         //runtime
-        private bool _active; // is this selected by the player or is it just in the pool of available contracts
-        private bool _completed;
         private FContractRequirement _submitted; //progress
         public FContractRequirement Submitted { get { return _submitted; } }
-        public bool Active
-        {
-            get { return _active; }
-        }
 
         public string UID
         {
@@ -88,7 +105,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _uid = Guid.NewGuid().ToString();
             _contractType = EContractType.None;
-            _active = false;
             _requirements = new FContractRequirement();
             _requirements._bodyPart = new List<EMorgueBodyPart>();
             _submitted = new FContractRequirement();
@@ -100,24 +116,31 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _uid = Guid.NewGuid().ToString();
             _contractType = other._contractType;
-            _active = other._active;
+            ActivateContract(other.Active);
             _requirements = other._requirements;
             _submitted = other._submitted;
             _reward = other._reward;
             _contractPicture = other._contractPicture;
         }
+    }
 
-        public bool IsCompleted()
+
+    [Serializable]
+    public class DeadlineContract : MorgueContractBase
+    {
+        [SerializeField]
+        private int _deadlineDays;
+        [SerializeField]
+        private int _targetTimeBanked;
+
+        public int DeadlineDays
         {
-            return _completed;
+            get => _deadlineDays;
         }
-        public void CompleteContract()
+
+        public int TargetTimeBanked
         {
-            _completed = true;
-        }
-        public void ActivateContract(bool set)
-        {
-            _active = set;
+            get => _targetTimeBanked;
         }
     }
 
@@ -272,6 +295,17 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get { return _hookContractDisplay; }
         } 
+
+        #region Deadline Contract
+        private DeadlineContract _activeDeadlineContract;
+        public bool IsDeadlineContractActive
+        {
+            get
+            {
+                return _activeDeadlineContract != null;
+            }
+        }
+        #endregion
 
         private Coroutine _showPortableContractSequence;
         private EContractDifficulty[][] _contractDifficulty = new EContractDifficulty[5][];
