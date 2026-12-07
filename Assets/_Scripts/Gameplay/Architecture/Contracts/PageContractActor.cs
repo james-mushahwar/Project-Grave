@@ -91,6 +91,25 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             }
         }
 
+        public override void DisplayDeadlineContract(DeadlineContract contract)
+        {
+            Contract = null;
+
+            if (contract == null)
+            {
+                Disable();
+                return;
+            }
+
+            ChangeBaseMap(contract.ContractPicture != null ? contract.ContractPicture : _pageMissingTexture, 0);
+            Enable();
+
+            if (_timeCurrencyTMP)
+            {
+                _timeCurrencyTMP.text = contract.TargetTimeBanked.ToString();
+            }
+        }
+
         public override void HideContract()
         {
             Contract = null;

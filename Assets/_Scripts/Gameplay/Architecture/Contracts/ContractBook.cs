@@ -60,7 +60,7 @@ public class ContractBook : MorgueActor, IInteractable
     {
         if (CanTick)
         {
-            bool show = ContractsManager.Instance.PlayerChosenContract == null;
+            bool show = ContractsManager.Instance.IsChoosingDeadline || ContractsManager.Instance.PlayerChosenContract == null;
             
             gameObject.SetActive(show);
         }

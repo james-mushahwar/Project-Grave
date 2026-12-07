@@ -134,6 +134,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         private int _deadlineDays;
         [SerializeField]
         private int _targetTimeBanked;
+        [SerializeField]
+        private Texture2D _contractPicture;
+
+        public Texture2D ContractPicture => _contractPicture;
 
         public int DeadlineDays
         {
@@ -225,7 +229,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get
             {
-                if (_selectableContracts.Count == 0 || _playerHighlightedContractIndex == -1)
+                if (_isChoosingDeadline || _selectableContracts.Count == 0 || _playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= _selectableContracts.Count)
                 {
                     return null;
                 }
@@ -300,6 +304,28 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         #region Deadline Contract
         private DeadlineContract _activeDeadlineContract;
+
+        // last day (inclusive) to meet the active deadline, 0 when none is active
+        private int _deadlineDay;
+        public int DeadlineDay
+        {
+            get
+            {
+                return _deadlineDay;
+            }
+        }
+
+        public int DaysRemainingToDeadline
+        {
+            get
+            {
+                if (!IsDeadlineContractActive)
+                {
+                    return 0;
+                }
+                return Mathf.Max(0, _deadlineDay - MorgueManager.Instance.DayCount + 1);
+            }
+        }
         public bool IsDeadlineContractActive
         {
             get
@@ -307,6 +333,20 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return _activeDeadlineContract != null;
             }
         }
+
+        [SerializeField]
+        private List<DeadlineContract> _deadlineContractPool = new List<DeadlineContract>();
+        [SerializeField]
+        private int _deadlineChoicesCount = 2;
+        private List<DeadlineContract> _deadlineChoices = new List<DeadlineContract>();
+        private bool _isChoosingDeadline;
+        private int _savedHighlightedContractIndex;
+
+        public bool IsChoosingDeadline => _isChoosingDeadline;
+
+        // number of contract options currently shown in the book (and by the UI markers)
+        public int DisplayedContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : _maxSelectableContracts;
+        private int NavigableContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : _selectableContracts.Count;
         #endregion
 
         private Coroutine _showPortableContractSequence;
@@ -325,17 +365,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             set => throw new System.NotImplementedException();
         }
 
-        [SerializeField]
-        private int _dayAllocationToDeadline = 5;
-        public int DayAllocationToDeadline => _dayAllocationToDeadline;
-        private int _deadlineDay;
-        public int DeadlineDay
-        {
-            get
-            {
-                return _deadlineDay;
-            }
-        }
         [SerializeField]
         private int _targetDeadlineTimeCurrency = 50;
         public int TargetDeadlineTimeCurrency
@@ -441,7 +470,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 yield return null;
             }
 
-
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
         private IEnumerator ChooseDeadline_ShowChoices()
@@ -451,13 +479,104 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             pc.RequestPlayerControllerState(EPlayerControllerState.Contracts);
             CameraManager.Instance.ActivateVirtualCamera(_contractBook.RuntimeID, EVirtualCameraType.Contract_Book_Overview);
             
-            // Implement the logic for the Choose Deadline Show Choices event here
-            yield return null;
+            yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
+
+            while (CameraManager.Instance.IsCameraInTransition())
+            {
+                yield return null;
+            }
+
+            if (!BeginDeadlineChoice())
+            {
+                yield break;
+            }
+
+            while (_isChoosingDeadline)
+            {
+                // keep the player in the book until they pick a deadline
+                if (pc.PlayerControllerState != EPlayerControllerState.Contracts && !CameraManager.Instance.IsCameraInTransition())
+                {
+                    pc.RequestPlayerControllerState(EPlayerControllerState.Contracts);
+                }
+                yield return null;
+            }
+
+            pc.RequestPlayerControllerState(EPlayerControllerState.Normal);
+
+            CameraManager.Instance.ActivateVirtualCamera(HourglassManager.Instance.HourglassSelector.ReceptionistCamera.VirtualCamera);
+
+            yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
+
+            while (CameraManager.Instance.IsCameraInTransition())
+            {                    
+                yield return null;
+            }
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerChoice);
+
+        }
+
+        private bool BeginDeadlineChoice()
+        {
+            _deadlineChoices.Clear();
+
+            List<DeadlineContract> pool = _deadlineContractPool.Where(x => x != null).OrderBy(x => UnityEngine.Random.value).ToList();
+            for (int i = 0; i < pool.Count && _deadlineChoices.Count < _deadlineChoicesCount; i++)
+            {
+                _deadlineChoices.Add(pool[i]);
+            }
+
+            if (_deadlineChoices.Count == 0)
+            {
+                Debug.LogError("No deadline contracts available to choose from on " + name, this);
+                return false;
+            }
+
+            _savedHighlightedContractIndex = _playerHighlightedContractIndex;
+            _playerHighlightedContractIndex = 0;
+            _isChoosingDeadline = true;
+            _contractBook.Enable();
+            RefreshContracts();
+            return true;
+        }
+
+        private void ChooseDeadlineContract()
+        {
+            if (_playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= _deadlineChoices.Count)
+            {
+                return;
+            }
+
+            DeadlineContract chosen = _deadlineChoices[_playerHighlightedContractIndex];
+            chosen.ActivateContract(true);
+            _activeDeadlineContract = chosen;
+            _deadlineDay = MorgueManager.Instance.DayCount + chosen.DeadlineDays - 1;
+
+            _isChoosingDeadline = false;
+            _deadlineChoices.Clear();
+            _playerHighlightedContractIndex = _savedHighlightedContractIndex;
+            RefreshContracts();
+
+            if (PlayerManager.Instance.CurrentPlayerController != null)
+            {
+                PlayerManager.Instance.CurrentPlayerController.LeaveContractView();
+            }
         }
         private IEnumerator ChooseDeadline_Summary()
         {
-            // Implement the logic for the Choose Deadline Summary event here
-            yield return null;
+            EDialogueEvent dialogueEvent = EDialogueEvent.DayAny_ChooseDeadline_Summary;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start daily balance check dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+            {
+                yield return null;
+            }
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
         #endregion
 
@@ -564,6 +683,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 _contractBook.Enable();
             }
             int displayCount = _officeContractDisplays.Count;
+
+            if (_isChoosingDeadline)
+            {
+                for (int i = 0; i < displayCount; i++)
+                {
+                    _officeContractDisplays[i].DisplayDeadlineContract(i < _deadlineChoices.Count ? _deadlineChoices[i] : null);
+                }
+                return;
+            }
+
             int startingIndex = _playerHighlightedContractIndex / displayCount;
 
             for (int i = 0; i < displayCount; i++)
@@ -691,6 +820,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         public void ChooseContract()
         {
+            if (_isChoosingDeadline)
+            {
+                ChooseDeadlineContract();
+                return;
+            }
+
             if (_playerHighlightedContractIndex == -1)
             {
                 _playerHighlightedContractIndex = SelectableContractsMidpoint;
@@ -741,10 +876,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
             if (_playerHighlightedContractIndex < 0)
             {
-                _playerHighlightedContractIndex = _selectableContracts.Count - 1;
+                _playerHighlightedContractIndex = NavigableContractsCount - 1;
 
             }
-            else if (_playerHighlightedContractIndex >= _selectableContracts.Count)
+            else if (_playerHighlightedContractIndex >= NavigableContractsCount)
             {
                 _playerHighlightedContractIndex = 0;
             }

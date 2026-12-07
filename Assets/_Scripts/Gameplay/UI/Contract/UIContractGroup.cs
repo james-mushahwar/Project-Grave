@@ -76,7 +76,7 @@ namespace _Scripts.Gameplay.UI.Contract {
 
         private void RefreshMarkers()
         {
-            int contractsOnDisplay = ContractsManager.Instance.MaxSelectableContracts;
+            int contractsOnDisplay = ContractsManager.Instance.DisplayedContractsCount;
             int selectableContracts = ContractsManager.Instance.SelectableContractsCount;
 
             for (int i = 0; i < _contractUIMarkers.Count; i++)  

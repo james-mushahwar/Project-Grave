@@ -41,7 +41,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get
             {
-                return DayOfDeadline > 0 && DayOfDeadline == ContractsManager.Instance.DayAllocationToDeadline;
+                return ContractsManager.Instance.IsDeadlineContractActive && MorgueManager.Instance.DayCount == ContractsManager.Instance.DeadlineDay;
             }
         }
 

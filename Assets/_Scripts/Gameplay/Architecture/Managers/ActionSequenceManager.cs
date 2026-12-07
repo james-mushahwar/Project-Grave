@@ -53,6 +53,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         None = 0,
         Dialogue,
         Banking,
+        PlayerChoice,
     }
 
     // this is the manager that deals with all the animation timelines and cutscenes that can be triggered

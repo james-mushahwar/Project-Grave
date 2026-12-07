@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DayAny_ChooseDeadline_Intro
   m_EditorClassIdentifier: 
   _dialogueType: 0
-  _dialogueEvent: 10001
+  _dialogueEvent: 11000
   _phrases:
   - _text: 'Pick a card and leave it all to fate. Your soul will be mine if the deadline
       is to be late. '

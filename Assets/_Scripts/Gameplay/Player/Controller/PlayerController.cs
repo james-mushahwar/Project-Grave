@@ -493,7 +493,10 @@ namespace _Scripts.Gameplay.Player.Controller{
             }
             else if (_inputUpDirection)
             {
-                RequestPlayerControllerState(EPlayerControllerState.Hourglass);
+                if (!ContractsManager.Instance.IsChoosingDeadline)
+                {
+                    RequestPlayerControllerState(EPlayerControllerState.Hourglass);
+                }
             }
             else if (_inputDownDirection)
             {
@@ -513,6 +516,11 @@ namespace _Scripts.Gameplay.Player.Controller{
 
         private void OnContracts_Back(InputAction.CallbackContext context)
         {
+            if (ContractsManager.Instance.IsChoosingDeadline)
+            {
+                return;
+            }
+
             LeaveContractView();
         }
 

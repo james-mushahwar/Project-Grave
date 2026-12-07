@@ -287,9 +287,9 @@ namespace _Scripts.Gameplay.ActionSequence {
 
         public void DayAny_ChooseDeadline_ShowChoices_Event()
         {
-            if (!ActionSequenceManager.Instance.TryPauseActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline, EActionSequencePauseReason.Dialogue))
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline, EActionSequencePauseReason.PlayerChoice))
             {
-                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                Debug.LogError("Cannot pause the action sequence for player choice on " + name, this);
                 return;
             }
 
@@ -306,7 +306,7 @@ namespace _Scripts.Gameplay.ActionSequence {
                 Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
                 return;
             }
-            
+
             if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline_Summary))
             {
                 Debug.LogError("Cannot start the Choose Deadline Summary sequence on " + name, this);

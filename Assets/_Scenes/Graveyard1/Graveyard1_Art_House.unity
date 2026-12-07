@@ -2299,7 +2299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c326a8f33ea0544a80821936d6e98be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.General.Identification.RuntimeID
-  _defaultID: 71b585d6-bf3b-4f2f-b29c-25000b492a47
+  _defaultID: f1a0a4d9-2559-4544-b353-7dc58fb93d86
 --- !u!1 &421379932
 GameObject:
   m_ObjectHideFlags: 0
@@ -4534,7 +4534,6 @@ GameObject:
   m_Component:
   - component: {fileID: 832125795}
   - component: {fileID: 832125797}
-  - component: {fileID: 832125796}
   - component: {fileID: 832125798}
   m_Layer: 0
   m_Name: Sequenceable_DayAny_ChooseDeadline_Summary_Speech
@@ -4558,22 +4557,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 958084599}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &832125796
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 832125794}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: 2edda9a7c0ec5dd4282f030fb24b1303,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &832125797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4586,7 +4569,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c326a8f33ea0544a80821936d6e98be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.General.Identification.RuntimeID
-  _defaultID: 8da4d930-7dcd-4064-9c9e-30c7403213d6
+  _defaultID: 4128db2b-eaa8-4c52-a2e3-a3a2a49ed342
 --- !u!114 &832125798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5147,7 +5130,7 @@ MonoBehaviour:
   _acceptInput: 0
   _isSimultaneousGroup: 0
   _sequenceables:
-  - {fileID: 1515882110}
+  - {fileID: 0}
   _onFinished_TryPauseReason: 1
 --- !u!54 &958084604
 Rigidbody:
@@ -8899,7 +8882,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1515882109}
   - component: {fileID: 1515882111}
-  - component: {fileID: 1515882110}
   - component: {fileID: 1515882112}
   m_Layer: 0
   m_Name: Sequenceable_DayAny_ChooseDeadline_Intro_Speech
@@ -8923,22 +8905,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 958084599}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1515882110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1515882108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: fa33c1f78c656b14ea69cbea0ffbc667,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &1515882111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8951,7 +8917,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c326a8f33ea0544a80821936d6e98be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.General.Identification.RuntimeID
-  _defaultID: d1a59841-6547-4515-9626-31ad7dbadc66
+  _defaultID: dd657f12-84ec-4ab7-8066-028880d46d68
 --- !u!114 &1515882112
 MonoBehaviour:
   m_ObjectHideFlags: 0

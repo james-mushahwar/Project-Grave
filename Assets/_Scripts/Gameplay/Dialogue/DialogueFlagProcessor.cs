@@ -47,12 +47,11 @@ namespace _Scripts.Gameplay.Dialogue
             switch (flag)
             {
                 case DaysRemaining:
-                    if (HourglassManager.Instance == null || ContractsManager.Instance == null)
+                    if (ContractsManager.Instance == null)
                     {
                         return false;
                     }
-                    int remaining = ContractsManager.Instance.DayAllocationToDeadline - HourglassManager.Instance.DayOfDeadline + 1;
-                    value = Mathf.Clamp(remaining, 0, ContractsManager.Instance.DayAllocationToDeadline).ToString();
+                    value = ContractsManager.Instance.DaysRemainingToDeadline.ToString();
                     return true;
                 case TargetTimeBanked:
                     if (ContractsManager.Instance == null)

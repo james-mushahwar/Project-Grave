@@ -46,4 +46,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.Architecture.Managers.ContractsManager
   _contractCollection: {fileID: 11400000, guid: d895e44175118174e98adf070e44449e,
     type: 2}
+  _deadlineContractPool:
+  - _deadlineDays: 3
+    _targetTimeBanked: 15
+    _contractPicture: {fileID: 2800000, guid: d36b662e98b21e743add06aad4e9e850, type: 3}
+  - _deadlineDays: 5
+    _targetTimeBanked: 25
+    _contractPicture: {fileID: 2800000, guid: e68d60206d8d88248b104f26702f0d24, type: 3}
+  _deadlineChoicesCount: 2
   _usePremadeContracts: 1
+  _dayAllocationToDeadline: 5
+  _targetDeadlineTimeCurrency: 50

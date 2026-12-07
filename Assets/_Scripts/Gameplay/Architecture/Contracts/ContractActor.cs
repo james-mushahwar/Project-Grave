@@ -31,6 +31,8 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
 
         public abstract void DisplayContract(MorgueContract contract);
 
+        public virtual void DisplayDeadlineContract(DeadlineContract contract) { }
+
         public abstract void Enable();
 
         public abstract void Setup();
