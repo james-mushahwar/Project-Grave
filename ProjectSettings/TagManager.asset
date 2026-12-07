@@ -37,6 +37,7 @@ TagManager:
   - Room_Contract2
   - RigTarget_Contract3
   - Room_Contract3
+  - UI_Continue
   layers:
   - Default
   - TransparentFX

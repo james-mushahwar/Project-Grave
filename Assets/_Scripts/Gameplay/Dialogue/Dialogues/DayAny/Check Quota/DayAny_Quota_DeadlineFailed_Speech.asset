@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 91d3671a02747445ba57d8117b1fe1a4, type: 3}
-  m_Name: DayAny_Quota_WeekMet_Speech
+  m_Name: DayAny_Quota_DeadlineFailed_Speech
   m_EditorClassIdentifier: 
   _dialogueType: 0
-  _dialogueEvent: 10005
+  _dialogueEvent: 10006
   _phrases:
-  - _text: A week has passed, and the deadline is kept!
+  - _text: The deadline has passed, and the quota was missed.
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -30,7 +30,22 @@ MonoBehaviour:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: You live to toil another week... while the rest have wept!
+  - _text: Your debt is unpaid, and your hope is dismissed.
+    _receiveInput: 0
+    _isSkipable: 0
+    _isAuto: 1
+    _instantText: 0
+    _textSpeed: 50
+    _fasterTextSpeed: 16
+    _startOfPhraseWait: 0.1
+    _endOfPhraseWait: 1
+    _closeTextBox: 0
+    _playAnimAtEnd: 0
+    _characterAnimation:
+      _character: 2
+      _animationType: 1
+      _loop: 0
+  - _text: So back to the start, my friend. Face your deadline once again!
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1

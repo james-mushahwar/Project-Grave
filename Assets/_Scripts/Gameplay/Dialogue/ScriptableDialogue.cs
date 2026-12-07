@@ -39,8 +39,8 @@ namespace _Scripts._Game.Dialogue{
         DayAny_Quota_Banking_Speech,
         DayAny_Quota_DayMet_Speech,
         DayAny_Quota_DayMissed_Speech,
-        DayAny_Quota_WeekMet_Speech,
-        DayAny_Quota_WeekFailed_Speech,
+        DayAny_Quota_DeadlineMet_Speech,
+        DayAny_Quota_DeadlineFailed_Speech,
 
         DayAny_ChooseDeadline_Intro = 11000,
         DayAny_ChooseDeadline_ShowChoices,
@@ -64,6 +64,7 @@ namespace _Scripts._Game.Dialogue{
         [SerializeField] private float _startOfPhraseWait = 0.5f;
         [SerializeField] private float _endOfPhraseWait = 2.0f;
         [SerializeField] private bool _closeTextBox = false;
+        [SerializeField] private bool _requireInputToFinish = false; // wait for A press after text finishes, before the text box closes
 
         [Header("Speech Properties - to animate character")] 
         [SerializeField]
@@ -98,6 +99,7 @@ namespace _Scripts._Game.Dialogue{
         public float StartOfPhraseWait { get { return _startOfPhraseWait; } }
         public float EndOfPhraseWait { get { return _endOfPhraseWait; } }
         public bool CloseTextBox { get { return _closeTextBox; } }
+        public bool RequireInputToFinish { get { return _requireInputToFinish; } }
 
         public bool PlayAnimAtEnd
         {

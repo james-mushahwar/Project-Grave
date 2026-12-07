@@ -26,6 +26,23 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         private Dictionary<EDialogueEvent, bool> _dialoguePlayedDictionary = new Dictionary<EDialogueEvent, bool>();
 
+        private int _waitingForInputCount;
+        public bool IsWaitingForInput => _waitingForInputCount > 0;
+
+        public void BeginWaitForInput()
+        {
+            _waitingForInputCount++;
+            UIManager.Instance.ShowContinueIcon(true);
+        }
+
+        public void EndWaitForInput()
+        {
+            _waitingForInputCount = Mathf.Max(0, _waitingForInputCount - 1);
+            if (_waitingForInputCount == 0)
+            {
+                UIManager.Instance.ShowContinueIcon(false);
+            }
+        }
         protected override void Awake()
         {
             base.Awake();
@@ -232,8 +249,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 }
 
                 task?.Stop();
+                _waitingForInputCount = 0;
                 _dialogueTasks[dialogueType] = null;
-                _dialogueTaskSequences.Remove(dialogueType);
 
                 if (_textGameObjectDictionary.TryGetValue(dialogueType, out GameObject dialogueObject) && dialogueObject != null)
                 {
@@ -247,7 +264,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
         }
 
-        public Task PostText<T>(T text, EDialogueType dialogueType, TextSequenceable sequence = null)
+        public Task PostText<T>(T text, EDialogueType dialogueType, TextSequenceable sequence = null, bool requireInput = false)
         {
             // recieve a post request 
             TMP_Text textBox = GetDialogueTextBox(dialogueType);
@@ -305,7 +322,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                         AnimationManager.Instance.AnimateCharacter(TPhrase.CharacterAnimation);
                     }
 
-                    returnTask = new Task(writerEffect.TypeText(TPhrase, textBox), true);
+                    returnTask = new Task(writerEffect.TypeText(TPhrase, textBox, requireInput), true);
                     if (returnTask != null)
                     {
                         _dialogueTasks[dialogueType] = returnTask;

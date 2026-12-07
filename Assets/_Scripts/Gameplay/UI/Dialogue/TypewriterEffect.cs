@@ -14,7 +14,7 @@ namespace _Scripts._Game.UI.Dialogue{
     {
         [SerializeField] private float _defaultCharPerSecond;
 
-        public override IEnumerator TypeText(string textToType, TMP_Text textLabel)
+        public override IEnumerator TypeText(string textToType, TMP_Text textLabel, bool requireInput = false)
         {
             textLabel.text = "";
             float t = 0;
@@ -37,7 +37,7 @@ namespace _Scripts._Game.UI.Dialogue{
             }
         }
 
-        public override IEnumerator TypeText(Phrase phrase, TMP_Text textLabel)
+        public override IEnumerator TypeText(Phrase phrase, TMP_Text textLabel, bool requireInput = false)
         {
             textLabel.text = "";
             float t = 0;
@@ -89,6 +89,25 @@ namespace _Scripts._Game.UI.Dialogue{
             {
                 //Debug.Log("Wait after");
                 yield return TaskManager.Instance.WaitForSecondsPool.Get(phrase.EndOfPhraseWait);
+            }
+
+            if (requireInput || phrase.RequireInputToFinish)
+            {
+                // Wait for a fresh A (south) press; the manager flag stops the player controller consuming it first
+                DialogueManager.Instance.BeginWaitForInput();
+                var inputController = InputManager.Instance.InputController;
+                inputController.NullifyInput(EInputType.SButton);
+                try
+                {
+                    while (!inputController.CheckAndNullifyInput(EInputType.SButton))
+                    {
+                        yield return null;
+                    }
+                }
+                finally
+                {
+                    DialogueManager.Instance.EndWaitForInput();
+                }
             }
 
             if (!phrase.IsAuto)

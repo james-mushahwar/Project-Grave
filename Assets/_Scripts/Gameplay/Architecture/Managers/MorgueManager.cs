@@ -1018,7 +1018,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             
         }
 
-        public void OnWeekQuotaFailed()
+        public void OnDeadlineQuotaFailed()
         {
             //for now just reset the game
             Application.Unload();

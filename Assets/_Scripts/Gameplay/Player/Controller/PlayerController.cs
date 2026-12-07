@@ -285,7 +285,7 @@ namespace _Scripts.Gameplay.Player.Controller{
         {
             bool operating = OperationManager.Instance.IsInAnyOperatingMode();
 
-            if (InputController.CheckAndNullifyInput(EInputType.SButton))
+            if (!DialogueManager.Instance.IsWaitingForInput && InputController.CheckAndNullifyInput(EInputType.SButton))
             {
                 OnActionInput();
                 return;

@@ -14,6 +14,10 @@ namespace _Scripts._Game.Sequencer.Dialogue{
         private ScriptableDialogue _scriptableDialogue;
         [SerializeField]
         private EDialogueType _dialogueType;
+        [SerializeField]
+        private bool _requireInput;
+
+        private bool RequireInput => _requireInput;
 
 
         private int _phrasesIndex = 0;
@@ -52,7 +56,7 @@ namespace _Scripts._Game.Sequencer.Dialogue{
                 return;
             }
 
-            _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this);
+            _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this, RequireInput);
             _phrasesIndex++;
             if (_taskRef == null)
             {
@@ -111,7 +115,7 @@ namespace _Scripts._Game.Sequencer.Dialogue{
                     return;
                 }
 
-                _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this);
+                _taskRef = DialogueManager.Instance.PostText(phrase, _dialogueType, this, RequireInput);
                 _phrasesIndex++;
                 if (_taskRef == null)
                 {

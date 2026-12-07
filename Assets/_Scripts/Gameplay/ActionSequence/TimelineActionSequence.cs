@@ -347,21 +347,21 @@ namespace _Scripts.Gameplay.ActionSequence {
         public void DayAny_EndOfWorkingDay_DeadlineBalanceCheck_Event()
         {
             HourglassManager hourglassManager = HourglassManager.Instance;
-            if (!hourglassManager.IsLastDayOfWeek)
+            if (!hourglassManager.IsLastDayOfDeadline)
             {
                 return;
             }
 
-            EDialogueEvent dialogueEvent = hourglassManager.MetWeeklyQuota()
-                ? EDialogueEvent.DayAny_Quota_WeekMet_Speech
-                : EDialogueEvent.DayAny_Quota_WeekFailed_Speech;
+            EDialogueEvent dialogueEvent = hourglassManager.MetDeadlineQuota()
+                ? EDialogueEvent.DayAny_Quota_DeadlineMet_Speech
+                : EDialogueEvent.DayAny_Quota_DeadlineFailed_Speech;
 
             if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
             {
                 Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
             }
 
-            hourglassManager.ResetWeek();
+            hourglassManager.ResetDeadline();
         }
 
         public void Player_Drowsy_Event()

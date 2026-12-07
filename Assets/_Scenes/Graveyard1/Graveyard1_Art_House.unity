@@ -709,7 +709,6 @@ GameObject:
   m_Component:
   - component: {fileID: 106616669}
   - component: {fileID: 106616671}
-  - component: {fileID: 106616670}
   m_Layer: 0
   m_Name: Sequenceable_Receptionist_Speech_DayQuotaMissed
   m_TagString: Untagged
@@ -732,22 +731,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 614762570}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &106616670
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 106616668}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: 8d4b9b14741246e9b5cb959fcd4db9cf,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &106616671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -883,9 +866,8 @@ GameObject:
   m_Component:
   - component: {fileID: 149319703}
   - component: {fileID: 149319705}
-  - component: {fileID: 149319704}
   m_Layer: 0
-  m_Name: Sequenceable_Receptionist_Speech_WeekFailed
+  m_Name: Sequenceable_Receptionist_Speech_DeadlineFailed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -906,22 +888,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 614762570}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &149319704
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 149319702}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: ff6811c72444404195bcce7d2e9d0692,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &149319705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2694,6 +2660,7 @@ MonoBehaviour:
   _scriptableDialogue: {fileID: 11400000, guid: c668a027f791a2d48b63a343fd4a97d9,
     type: 2}
   _dialogueType: 0
+  _requireInput: 0
 --- !u!114 &518436975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2756,6 +2723,7 @@ MonoBehaviour:
   _scriptableDialogue: {fileID: 11400000, guid: 2bfaad06b61c0164f83aa3bf3274ad96,
     type: 2}
   _dialogueType: 0
+  _requireInput: 0
 --- !u!114 &534234608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2977,7 +2945,7 @@ GameObject:
   - component: {fileID: 551773743}
   - component: {fileID: 551773742}
   m_Layer: 5
-  m_Name: WeeklyBonusPrize
+  m_Name: DeadlineBonusPrize
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8196,7 +8164,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1338637984}
   - component: {fileID: 1338637986}
-  - component: {fileID: 1338637985}
   - component: {fileID: 1338637987}
   m_Layer: 0
   m_Name: Sequenceable_Receptionist_Speech_Banking
@@ -8220,22 +8187,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 614762570}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1338637985
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1338637983}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: 01496a018bc6467dadb98cddc57649e1,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &1338637986
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10426,9 +10377,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1675271400}
   - component: {fileID: 1675271402}
-  - component: {fileID: 1675271401}
   m_Layer: 0
-  m_Name: Sequenceable_Receptionist_Speech_WeekSuccess
+  m_Name: Sequenceable_Receptionist_Speech_DeadlineSuccess
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10449,22 +10399,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 614762570}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1675271401
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1675271399}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0ebec7d6423343dcb6c86ad893e69f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts._Game.Sequencer.Dialogue.TextSequenceable
-  _acceptInput: 1
-  _scriptableDialogue: {fileID: 11400000, guid: 19c6de9fa8c9452793c875d43acdd205,
-    type: 2}
-  _dialogueType: 0
 --- !u!114 &1675271402
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11861,6 +11795,7 @@ MonoBehaviour:
   _scriptableDialogue: {fileID: 11400000, guid: 7bfca1d4bb33460692a6309f55e23fc7,
     type: 2}
   _dialogueType: 0
+  _requireInput: 0
 --- !u!114 &1955877299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12280,6 +12215,7 @@ MonoBehaviour:
   _scriptableDialogue: {fileID: 11400000, guid: c268e7be1262438097afd380c582b20e,
     type: 2}
   _dialogueType: 0
+  _requireInput: 0
 --- !u!114 &2026072263
 MonoBehaviour:
   m_ObjectHideFlags: 0

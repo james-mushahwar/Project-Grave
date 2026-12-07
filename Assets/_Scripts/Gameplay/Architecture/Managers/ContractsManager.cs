@@ -577,7 +577,15 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 yield return null;
             }
 
+            CharacterAnimation anim = new CharacterAnimation(EMorgueCharacter.Receptionist, EMorgueCharacterAnimationType.None, true);
+            AnimationManager.Instance.AnimateCharacter(anim);
+
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+        }
+
+        public void ResetDeadline()
+        {
+            _activeDeadlineContract = null;
         }
         #endregion
 

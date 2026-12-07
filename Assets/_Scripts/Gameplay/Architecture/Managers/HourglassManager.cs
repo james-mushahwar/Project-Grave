@@ -21,7 +21,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         }
 
         #region Quota
-        private int[] _week1MinimumQuotas = { 2, 2, 3, 3, 4, 4, 5 };
+        private int[] _firstDeadlineMinimumQuotas = { 2, 2, 3, 3, 4, 4, 5 };
 
         private int _deadlineStartDay = 1;
 
@@ -32,12 +32,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get
             {
-                int dayIndex = Mathf.Clamp(DayOfDeadline - 1, 0, _week1MinimumQuotas.Length - 1);
-                return _week1MinimumQuotas[dayIndex];
+                int dayIndex = Mathf.Clamp(DayOfDeadline - 1, 0, _firstDeadlineMinimumQuotas.Length - 1);
+                return _firstDeadlineMinimumQuotas[dayIndex];
             }
         }
 
-        public bool IsLastDayOfWeek
+        public bool IsLastDayOfDeadline
         {
             get
             {
@@ -50,7 +50,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             return HourglassesSubmitted >= MinimumDaySubmission;
         }
 
-        public bool MetWeeklyQuota()
+        public bool MetDeadlineQuota()
         {
             return CollectibleManager.Instance.BankTimeCurrency >= ContractsManager.Instance.TargetDeadlineTimeCurrency;
         }
@@ -60,10 +60,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             _hourglassesSubmitted = 0;
         }
 
-        public void ResetWeek()
+        public void ResetDeadline()
         {
             _hourglassesSubmitted = 0;
             CollectibleManager.Instance.BankTimeCurrency = 0;
+            ContractsManager.Instance.ResetDeadline();
         }
         #endregion
 

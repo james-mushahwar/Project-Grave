@@ -14,6 +14,7 @@ using _Scripts.Gameplay.UI.Currency;
 using _Scripts.Gameplay.UI.DayLoadingScreen;
 using _Scripts.Gameplay.UI.Contract;
 using _Scripts.Gameplay.UI.Timer;
+using UnityEngine.UI;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
     
@@ -58,6 +59,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         [SerializeField] private UIParticleTrail _uiParticleTrail;
 
+        [SerializeField] private Image _uiContinueIcon;
+        public Image UIContinueIcon { get => _uiContinueIcon; }
         private bool _showInteractReticle = false;
         public bool ShowInteractReticle
         {
@@ -155,6 +158,13 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         // after world (level, area, zone) unloading
         public virtual void ManagedPostTearddownGame() { }
 
+        public void ShowContinueIcon(bool show)
+        {
+            if (_uiContinueIcon)
+            {
+                _uiContinueIcon.enabled = show;
+            }
+        }
         public Sprite GetOperationStateIcon(EOperationType operationType)
         {
             Sprite sprite = null;

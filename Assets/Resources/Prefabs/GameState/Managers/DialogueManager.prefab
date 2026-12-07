@@ -260,7 +260,7 @@ GameObject:
   - component: {fileID: 9200000000000053}
   - component: {fileID: 9200000000000054}
   m_Layer: 0
-  m_Name: DayAny_Quota_WeekMet_Speech
+  m_Name: DayAny_Quota_DeadlineMet_Speech
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -322,7 +322,7 @@ GameObject:
   - component: {fileID: 9200000000000063}
   - component: {fileID: 9200000000000064}
   m_Layer: 0
-  m_Name: DayAny_Quota_WeekFailed_Speech
+  m_Name: DayAny_Quota_DeadlineFailed_Speech
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -984,7 +984,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4859185101312894684}
   m_Layer: 0
-  m_Name: DayAny_QutoaReceptionist
+  m_Name: DayAny_QuotaReceptionist
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
