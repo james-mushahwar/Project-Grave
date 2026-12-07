@@ -550,6 +550,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             DeadlineContract chosen = _deadlineChoices[_playerHighlightedContractIndex];
             chosen.ActivateContract(true);
             _activeDeadlineContract = chosen;
+            _targetDeadlineTimeCurrency = chosen.TargetTimeBanked;
             _deadlineDay = MorgueManager.Instance.DayCount + chosen.DeadlineDays - 1;
 
             _isChoosingDeadline = false;
