@@ -1,4 +1,5 @@
-﻿using _Scripts.Gameplay.Animate.Rig;
+﻿using _Scripts._Game.Dialogue;
+using _Scripts.Gameplay.Animate.Rig;
 using _Scripts.Gameplay.Architecture.Contracts;
 using _Scripts.Gameplay.General.Identification;
 using _Scripts.Gameplay.General.Morgue;
@@ -9,6 +10,7 @@ using _Scripts.Org;
 using MoreMountains.FeedbacksForThirdParty;
 using NUnit.Framework;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
@@ -419,7 +421,45 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             //{
             //    //GenerateContracts();
             //}
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_ChooseDeadline_Intro, ChooseDeadline_Intro);
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_ChooseDeadline_ShowChoices, ChooseDeadline_ShowChoices);
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_ChooseDeadline_Summary, ChooseDeadline_Summary);
         }
+
+        #region Event routines
+        private IEnumerator ChooseDeadline_Intro()
+        {
+            EDialogueEvent dialogueEvent = EDialogueEvent.DayAny_ChooseDeadline_Intro;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start daily balance check dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+            {
+                yield return null;
+            }
+
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+        }
+        private IEnumerator ChooseDeadline_ShowChoices()
+        {
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+
+            pc.RequestPlayerControllerState(EPlayerControllerState.Contracts);
+            CameraManager.Instance.ActivateVirtualCamera(_contractBook.RuntimeID, EVirtualCameraType.Contract_Book_Overview);
+            
+            // Implement the logic for the Choose Deadline Show Choices event here
+            yield return null;
+        }
+        private IEnumerator ChooseDeadline_Summary()
+        {
+            // Implement the logic for the Choose Deadline Summary event here
+            yield return null;
+        }
+        #endregion
 
         public void ManagedTick()
         { 

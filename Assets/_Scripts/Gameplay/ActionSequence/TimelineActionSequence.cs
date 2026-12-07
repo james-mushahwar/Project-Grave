@@ -270,6 +270,49 @@ namespace _Scripts.Gameplay.ActionSequence {
             }
         }
 
+#region Deadline Events
+        public void DayAny_ChooseDeadline_Intro_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline, EActionSequencePauseReason.Dialogue))
+            {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline_Intro))
+            {
+                Debug.LogError("Cannot start the Choose Deadline Intro sequence on " + name, this);
+            }
+        }
+
+        public void DayAny_ChooseDeadline_ShowChoices_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline, EActionSequencePauseReason.Dialogue))
+            {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline_ShowChoices))
+            {
+                Debug.LogError("Cannot start the Choose Deadline Show Choices sequence on " + name, this);
+            }
+        }
+
+        public void DayAny_ChooseDeadline_Summary_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline, EActionSequencePauseReason.Dialogue))
+            {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
+                return;
+            }
+            
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_ChooseDeadline_Summary))
+            {
+                Debug.LogError("Cannot start the Choose Deadline Summary sequence on " + name, this);
+            }
+        }
+#endregion
         //Day any/loop events
         public void DayAny_EndOfWorkingDayBanking_Event()
         {

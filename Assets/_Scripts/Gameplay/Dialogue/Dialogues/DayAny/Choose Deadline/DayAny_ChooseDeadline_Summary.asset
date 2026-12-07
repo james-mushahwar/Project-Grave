@@ -15,8 +15,8 @@ MonoBehaviour:
   _dialogueType: 0
   _dialogueEvent: 10001
   _phrases:
-  - _text: 'I see... your next deadline is in X days, and for me I require no less
-      than X banked time. Your reward will be earned, provided you don''t delay! '
+  - _text: 'I see... your next deadline is in /DAYS_REMAINING days, and for me I require no less
+      than /TARGET_TIME_BANKED banked time. Your reward will be earned, provided you don''t delay! '
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1

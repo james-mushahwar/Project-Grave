@@ -6,6 +6,7 @@ using _Scripts._Game.General;
 using _Scripts.Gameplay.Architecture.Managers;
 using TMPro;
 using UnityEngine;
+using _Scripts.Gameplay.Dialogue;
 
 namespace _Scripts._Game.UI.Dialogue{
     
@@ -18,6 +19,7 @@ namespace _Scripts._Game.UI.Dialogue{
             textLabel.text = "";
             float t = 0;
             int charIndex = 0;
+            textToType = DialogueFlagProcessor.Process(textToType);
 
             while (charIndex < textToType.Length)
             {
@@ -40,7 +42,7 @@ namespace _Scripts._Game.UI.Dialogue{
             textLabel.text = "";
             float t = 0;
             int charIndex = 0;
-            string textToType = phrase.Text;
+            string textToType = DialogueFlagProcessor.Process(phrase.Text);
 
             //Debug.Log("Started typing text");
 

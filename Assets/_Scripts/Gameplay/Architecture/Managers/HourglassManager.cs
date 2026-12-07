@@ -81,6 +81,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
             bool anythingToFill = CollectibleManager.Instance.Currency > 0;
             
+            //only transition to banking if there's any currency left to fill
             if (anythingToFill)
             {
                 _hourglassSelector.IsScriptedControl = true;
