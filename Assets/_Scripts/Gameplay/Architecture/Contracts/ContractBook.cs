@@ -15,10 +15,11 @@ public class ContractBook : MorgueActor, IInteractable
     [SerializeField]
     private List<ContractActor> _contractPages;
 
-    public List<ContractActor> ContractPages
-    {
-        get { return _contractPages; }
-    }
+    [SerializeField]
+    private List<ContractActor> _deadlineContractPages = new List<ContractActor>();
+
+    public List<ContractActor> ContractPages => _contractPages;
+    public List<ContractActor> DeadlineContractPages => _deadlineContractPages;
 
     [SerializeField]
     private FVirtualCamera _contractCamera;

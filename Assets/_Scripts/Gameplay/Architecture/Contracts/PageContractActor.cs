@@ -33,6 +33,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             gameObject.SetActive(false);
             CanTick = false;
             _timeCurrencyTMP.enabled = false;
+            _targetRenderer.enabled = false;
         }
 
         public override void Enable()
@@ -40,6 +41,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             gameObject.SetActive(true);
             CanTick = true;
             _timeCurrencyTMP.enabled = true;
+            _targetRenderer.enabled = true;
         }
 
         public override void Setup()
@@ -83,6 +85,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             else
             {
                 Disable();
+                _targetRenderer.enabled = true;
             }
 
             if (_timeCurrencyTMP)

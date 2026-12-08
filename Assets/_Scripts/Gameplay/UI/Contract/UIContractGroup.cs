@@ -19,6 +19,7 @@ namespace _Scripts.Gameplay.UI.Contract {
         private string _contractMarkerTag;
 
         private List<UIMarker> _contractUIMarkers;
+        private int _displayedContractsCount = -1;
 
         public bool CanTick { get; set; }
 
@@ -70,6 +71,10 @@ namespace _Scripts.Gameplay.UI.Contract {
 
             if (CanTick)
             {
+                if (_displayedContractsCount != ContractsManager.Instance.DisplayedContractsCount)
+                {
+                    RefreshMarkers();
+                }
                 UpdateSelectedMarker();
             }
         }
@@ -77,7 +82,7 @@ namespace _Scripts.Gameplay.UI.Contract {
         private void RefreshMarkers()
         {
             int contractsOnDisplay = ContractsManager.Instance.DisplayedContractsCount;
-            int selectableContracts = ContractsManager.Instance.SelectableContractsCount;
+            _displayedContractsCount = contractsOnDisplay;
 
             for (int i = 0; i < _contractUIMarkers.Count; i++)  
             {

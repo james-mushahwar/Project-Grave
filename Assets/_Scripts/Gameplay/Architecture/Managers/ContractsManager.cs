@@ -282,6 +282,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
         }
         private List<ContractActor> _officeContractDisplays;
+        private List<ContractActor> _deadlineContractDisplays;
         private ContractActor _portableContractDisplay;
         private ContractActor _hookContractDisplay;
 
@@ -402,6 +403,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             _reserveContracts = new Stack<MorgueContract>();
             _selectableContracts = new List<MorgueContract>();
             _officeContractDisplays = new List<ContractActor>();
+            _deadlineContractDisplays = new List<ContractActor>();
 
             for (int i = 0; i < _contractDifficulty.Length; i++)
             {
@@ -443,6 +445,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                     page.Setup();
                     _officeContractDisplays.Add(page);
                 }
+                foreach (var page in _contractBook.DeadlineContractPages)
+                {
+                    page.Setup();
+                    _deadlineContractDisplays.Add(page);
+                }
                 _contractBook.Disable();
             }
 
@@ -476,6 +483,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
+            if (!BeginDeadlineChoice())
+            {
+                yield break;
+            }
+
             pc.RequestPlayerControllerState(EPlayerControllerState.Contracts);
             CameraManager.Instance.ActivateVirtualCamera(_contractBook.RuntimeID, EVirtualCameraType.Contract_Book_Overview);
             
@@ -484,11 +496,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             while (CameraManager.Instance.IsCameraInTransition())
             {
                 yield return null;
-            }
-
-            if (!BeginDeadlineChoice())
-            {
-                yield break;
             }
 
             while (_isChoosingDeadline)
@@ -520,8 +527,18 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _deadlineChoices.Clear();
 
+            if (_deadlineContractDisplays.Count == 0)
+            {
+                Debug.LogError("No deadline contract displays assigned on " + name, this);
+                return false;
+            }
+
             List<DeadlineContract> pool = _deadlineContractPool.Where(x => x != null).OrderBy(x => UnityEngine.Random.value).ToList();
-            for (int i = 0; i < pool.Count && _deadlineChoices.Count < _deadlineChoicesCount; i++)
+            if (Mathf.Min(pool.Count, _deadlineChoicesCount) > _deadlineContractDisplays.Count)
+            {
+                Debug.LogWarning("Not enough deadline contract displays for all configured choices on " + name, this);
+            }
+            for (int i = 0; i < pool.Count && _deadlineChoices.Count < _deadlineChoicesCount && _deadlineChoices.Count < _deadlineContractDisplays.Count; i++)
             {
                 _deadlineChoices.Add(pool[i]);
             }
@@ -592,6 +609,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public void ManagedTick()
         { 
             foreach(var contractDisplay in _officeContractDisplays) 
+            {
+                contractDisplay.ManagedTick();
+            }
+            foreach (var contractDisplay in _deadlineContractDisplays)
             {
                 contractDisplay.ManagedTick();
             }
@@ -691,14 +712,28 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 _contractBook.Enable();
             }
-            int displayCount = _officeContractDisplays.Count;
-
             if (_isChoosingDeadline)
             {
-                for (int i = 0; i < displayCount; i++)
+                foreach (var display in _officeContractDisplays)
                 {
-                    _officeContractDisplays[i].DisplayDeadlineContract(i < _deadlineChoices.Count ? _deadlineChoices[i] : null);
+                    display.HideContract();
                 }
+                for (int i = 0; i < _deadlineContractDisplays.Count; i++)
+                {
+                    _deadlineContractDisplays[i].DisplayDeadlineContract(i < _deadlineChoices.Count ? _deadlineChoices[i] : null);
+                }
+                return;
+            }
+
+            foreach (var display in _deadlineContractDisplays)
+            {
+                display.HideContract();
+            }
+
+            int displayCount = _officeContractDisplays.Count;
+            if (displayCount == 0)
+            {
+                Debug.LogError("No body contract displays assigned on " + name, this);
                 return;
             }
 
@@ -737,7 +772,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return null;
             }
 
-            return _officeContractDisplays[_playerHighlightedContractIndex].GetPointTransform;
+            List<ContractActor> displays = _isChoosingDeadline ? _deadlineContractDisplays : _officeContractDisplays;
+            return _playerHighlightedContractIndex < displays.Count ? displays[_playerHighlightedContractIndex].GetPointTransform : null;
         }
 
         public void NextContractHighlighted()
