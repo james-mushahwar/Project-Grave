@@ -145,7 +145,7 @@ Transform:
   m_GameObject: {fileID: 11148297}
   serializedVersion: 2
   m_LocalRotation: {x: -0.026347453, y: 0.9996529, z: -0.000000015311695, w: 0.0000005809435}
-  m_LocalPosition: {x: 47.901, y: 1.1492, z: 55.786}
+  m_LocalPosition: {x: 47.901, y: 1.1492, z: 55.745}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -281,7 +281,7 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 46
+  field of view: 60
   orthographic: 0
   orthographic size: 10
   m_Depth: 0
@@ -339,7 +339,7 @@ Transform:
   m_GameObject: {fileID: 440907818}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.9878061, z: -0, w: -0.1556893}
-  m_LocalPosition: {x: 47.868, y: 1.101, z: 55.49}
+  m_LocalPosition: {x: 47.868, y: 1.101, z: 55.366}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -671,6 +671,7 @@ MonoBehaviour:
   _scriptableDialogue: {fileID: 11400000, guid: c668a027f791a2d48b63a343fd4a97d9,
     type: 2}
   _dialogueType: 0
+  _requireInput: 0
 --- !u!114 &1432960049
 MonoBehaviour:
   m_ObjectHideFlags: 0

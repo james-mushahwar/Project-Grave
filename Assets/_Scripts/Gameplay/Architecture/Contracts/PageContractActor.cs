@@ -27,6 +27,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
 
         public bool _canTick = false;
         public bool CanTick { get => _canTick; set => _canTick = value; }
+        public MeshRenderer TargetRenderer => _targetRenderer;
 
         public override void Disable()
         {
@@ -42,6 +43,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             CanTick = true;
             _timeCurrencyTMP.enabled = true;
             _targetRenderer.enabled = true;
+            MoveRigTargetToPoint();
         }
 
         public override void Setup()
@@ -85,7 +87,6 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             else
             {
                 Disable();
-                _targetRenderer.enabled = true;
             }
 
             if (_timeCurrencyTMP)

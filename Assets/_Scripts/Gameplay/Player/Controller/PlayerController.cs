@@ -78,6 +78,7 @@ namespace _Scripts.Gameplay.Player.Controller{
         private bool _isGrounded;
         private bool _isSprinting;
         private bool _isFirstMove = true;
+        private bool _isClosingContractView;
 
         private float _operatingHorz;
         private float _operatingVert;
@@ -468,7 +469,7 @@ namespace _Scripts.Gameplay.Player.Controller{
         public void OnContracts_Navigate(InputAction.CallbackContext context)
         {
             bool inTransition = CameraManager.Instance.IsCameraInTransition();
-            if (inTransition)
+            if (inTransition || _isClosingContractView || ContractsManager.Instance.ContractBook.PageLayout.IsAnimating || ContractsManager.Instance.IsClosingContractChoice)
             {
                 return;
             }
@@ -495,7 +496,7 @@ namespace _Scripts.Gameplay.Player.Controller{
             {
                 if (!ContractsManager.Instance.IsChoosingDeadline)
                 {
-                    RequestPlayerControllerState(EPlayerControllerState.Hourglass);
+                    BeginClosingContractView(EPlayerControllerState.Hourglass);
                 }
             }
             else if (_inputDownDirection)
@@ -507,7 +508,7 @@ namespace _Scripts.Gameplay.Player.Controller{
         public void OnContracts_Select(InputAction.CallbackContext context)
         {
             bool inTransition = CameraManager.Instance.IsCameraInTransition();
-            if (inTransition)
+            if (inTransition || _isClosingContractView || ContractsManager.Instance.ContractBook.PageLayout.IsAnimating || ContractsManager.Instance.IsClosingContractChoice)
             {
                 return;
             }
@@ -516,7 +517,7 @@ namespace _Scripts.Gameplay.Player.Controller{
 
         private void OnContracts_Back(InputAction.CallbackContext context)
         {
-            if (ContractsManager.Instance.IsChoosingDeadline)
+            if (ContractsManager.Instance.IsChoosingDeadline || _isClosingContractView || ContractsManager.Instance.ContractBook.PageLayout.IsAnimating || ContractsManager.Instance.IsClosingContractChoice)
             {
                 return;
             }
@@ -534,7 +535,31 @@ namespace _Scripts.Gameplay.Player.Controller{
 
             //leave camera view
             //leave input control mode
-            RequestPlayerControllerState(EPlayerControllerState.Normal);
+            if (ContractsManager.Instance.ContractBook.PageLayout.Alpha > 0f)
+            {
+                BeginClosingContractView(EPlayerControllerState.Normal);
+            }
+            else
+            {
+                RequestPlayerControllerState(EPlayerControllerState.Normal);
+            }
+        }
+
+        private void BeginClosingContractView(EPlayerControllerState nextState)
+        {
+            if (_isClosingContractView)
+            {
+                return;
+            }
+            _isClosingContractView = true;
+            StartCoroutine(LeaveContractViewAfterClosing(nextState));
+        }
+
+        private IEnumerator LeaveContractViewAfterClosing(EPlayerControllerState nextState)
+        {
+            yield return ContractsManager.Instance.ContractBook.PageLayout.ClosePages();
+            _isClosingContractView = false;
+            RequestPlayerControllerState(nextState);
         }
         #endregion
 
@@ -1516,6 +1541,7 @@ namespace _Scripts.Gameplay.Player.Controller{
                     case EPlayerControllerState.Contracts:
                         cursorLock = CursorLockMode.Confined;
 
+                        StartCoroutine(ContractsManager.Instance.ContractBook.PageLayout.OpenPages());
                         mpi.Game.Movement.performed += OnContracts_Navigate;
                         mpi.Game.Select.started += OnContracts_Select;
                         mpi.Game.Back.started += OnContracts_Back;

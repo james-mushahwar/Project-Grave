@@ -351,6 +351,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         #endregion
 
         private Coroutine _showPortableContractSequence;
+        public bool IsClosingContractChoice { get; private set; }
         private EContractDifficulty[][] _contractDifficulty = new EContractDifficulty[5][];
 
         //Settings
@@ -371,6 +372,17 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public int TargetDeadlineTimeCurrency
         {
             get { return _targetDeadlineTimeCurrency; }
+        }
+
+        private static ERigBehaviourType GetRigTypeForIndex(int index)
+        {
+            switch (index)
+            {
+                case 0: return ERigBehaviourType.Player_ContractPosition1;
+                case 1: return ERigBehaviourType.Player_ContractPosition2;
+                case 2: return ERigBehaviourType.Player_ContractPosition3;
+                default: return ERigBehaviourType.None;
+            }
         }
 
         public ERigBehaviourType ContractRigBehaviour
@@ -442,11 +454,13 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 foreach(var page in _contractBook.ContractPages) 
                 {
+                    page.RigType = GetRigTypeForIndex(_officeContractDisplays.Count);
                     page.Setup();
                     _officeContractDisplays.Add(page);
                 }
                 foreach (var page in _contractBook.DeadlineContractPages)
                 {
+                    page.RigType = GetRigTypeForIndex(_deadlineContractDisplays.Count);
                     page.Setup();
                     _deadlineContractDisplays.Add(page);
                 }
@@ -864,6 +878,47 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         }
 
         public void ChooseContract()
+        {
+            if (IsClosingContractChoice)
+            {
+                return;
+            }
+
+            if (_isChoosingDeadline)
+            {
+                if (_playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= _deadlineChoices.Count)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                if (_playerHighlightedContractIndex == -1)
+                {
+                    _playerHighlightedContractIndex = SelectableContractsMidpoint;
+                }
+
+                if (_playerHighlightedContractIndex < 0 ||
+                    _playerHighlightedContractIndex >= _selectableContracts.Count ||
+                    _selectableContracts[_playerHighlightedContractIndex] == null ||
+                    _selectableContracts[_playerHighlightedContractIndex].Active)
+                {
+                    return;
+                }
+            }
+
+            IsClosingContractChoice = true;
+            StartCoroutine(ChooseContractAfterClosing());
+        }
+
+        private IEnumerator ChooseContractAfterClosing()
+        {
+            yield return _contractBook.PageLayout.ClosePages();
+            FinishChoosingContract();
+            IsClosingContractChoice = false;
+        }
+
+        private void FinishChoosingContract()
         {
             if (_isChoosingDeadline)
             {

@@ -1,4 +1,6 @@
-﻿using _Scripts.Gameplay.Architecture.Managers;
+﻿using _Scripts.Gameplay.Animate.Rig;
+using _Scripts.Gameplay.Architecture.Managers;
+using _Scripts.Gameplay.Player.Controller;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +16,31 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
         private MorgueContract _morgueContract;
         [SerializeField]
         private Transform _pointTransform;
+
+        [SerializeField]
+        private ERigBehaviourType _rigType = ERigBehaviourType.None;
+
+        // Assigned by ContractsManager from the page's slot index
+        public ERigBehaviourType RigType
+        {
+            get => _rigType;
+            set => _rigType = value;
+        }
+
+        // Parents the player's IK control to this contract's point transform, zeroed, so it can be pointed at
+        protected void MoveRigTargetToPoint()
+        {
+            if (_rigType == ERigBehaviourType.None || _pointTransform == null || PlayerManager.Instance == null)
+            {
+                return;
+            }
+
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+            if (pc != null && pc.PlayerCharacterAnimator != null)
+            {
+                pc.PlayerCharacterAnimator.MoveRigTargetTransform(_rigType, _pointTransform);
+            }
+        }
 
         public MorgueContract Contract
         {

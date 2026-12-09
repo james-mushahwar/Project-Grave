@@ -1396,6 +1396,18 @@ namespace _Scripts.Gameplay.Animate.Player{
             }
         }
 
+        public void MoveRigTargetTransform(ERigBehaviourType type, Transform copyTransform)
+        {
+            Transform ikTarget = GetRigTargetTransform(type);
+
+            if (ikTarget != null && copyTransform != null)
+            {
+                ikTarget.SetParent(copyTransform, false);
+                ikTarget.localPosition = Vector3.zero;
+                ikTarget.localRotation = UnityEngine.Quaternion.Euler(Vector3.zero);
+            }
+        }
+
         public void ResetRig()
         {
             //SetRigControlPosition(_rigControlDefaultLocalPosition, true);
