@@ -1,5 +1,6 @@
 ﻿using _Scripts.Gameplay.Architecture.Managers;
 using _Scripts.Gameplay.General.Morgue;
+using _Scripts.Gameplay.Player.Controller;
 using _Scripts.Org;
 using System;
 using System.Collections;
@@ -153,7 +154,7 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
 
         public bool CanFillWithTime()
         {
-            return _hourglass.RemainingCapacity > 0;
+            return _hourglass.RemainingCapacity > 0 && ContractsManager.Instance.IsDeadlineContractActive && PlayerManager.Instance.CurrentPlayerController.PlayerControllerState == EPlayerControllerState.Hourglass;
         }
         //returns remainder of currency, 0 means full amount was taken
         public int FillHourglassWithTime(int currency)

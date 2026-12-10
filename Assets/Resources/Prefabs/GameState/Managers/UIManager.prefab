@@ -7583,7 +7583,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6783577912378831507
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7659,6 +7659,7 @@ MonoBehaviour:
   _pulseDuration: 0
   _feedbackDuration: 0
   _dayText: {fileID: 8315517729616796941}
+  _deadlineSummaryText: {fileID: 7621557378350830986}
 --- !u!1 &2399054253661993960
 GameObject:
   m_ObjectHideFlags: 0

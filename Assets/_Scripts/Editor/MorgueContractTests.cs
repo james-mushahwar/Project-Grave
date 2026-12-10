@@ -1,12 +1,63 @@
 using _Scripts.Gameplay.Architecture.Contracts;
 using _Scripts.Gameplay.Architecture.Managers;
+using _Scripts.Gameplay.UI.DayLoadingScreen;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
+using TMPro;
 using UnityEngine;
 
 public class MorgueContractTests
 {
+    [Test]
+    public void DayLoadingScreenShowsCurrentDeadlineSummary()
+    {
+        var root = new GameObject("Day loading summary test");
+        try
+        {
+            var morgue = root.AddComponent<MorgueManager>();
+            var contracts = root.AddComponent<ContractsManager>();
+            var collectibles = root.AddComponent<CollectibleManager>();
+            var screen = root.AddComponent<UIDayLoadingScreen>();
+            var dayText = new GameObject("Day", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            var summaryText = new GameObject("Summary", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            dayText.transform.SetParent(root.transform);
+            summaryText.transform.SetParent(root.transform);
+            typeof(UIDayLoadingScreen).GetField("_dayText", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(screen, dayText);
+            typeof(UIDayLoadingScreen).GetField("_deadlineSummaryText", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(screen, summaryText);
+            typeof(MorgueManager).GetField("_dayCount", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(morgue, 2);
+
+            summaryText.text = "Old summary";
+            screen.ManagedLateTick();
+            Assert.AreEqual("Day 2", dayText.text);
+            Assert.AreEqual(string.Empty, summaryText.text);
+
+            SetManagerField(contracts, "_activeDeadlineContract", new DeadlineContract());
+            SetManagerField(contracts, "_deadlineDay", 5);
+            SetManagerField(contracts, "_targetDeadlineTimeCurrency", 50);
+            collectibles.BankTimeCurrency = 12;
+            screen.ManagedLateTick();
+            Assert.AreEqual("Days to deadline... 3\nTarget... 50\nTime banked... 12", summaryText.text);
+
+            collectibles.BankTimeCurrency = 24;
+            screen.ManagedLateTick();
+            Assert.AreEqual("Days to deadline... 3\nTarget... 50\nTime banked... 24", summaryText.text);
+
+            typeof(MorgueManager).GetField("_dayCount", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(morgue, 5);
+            screen.ManagedLateTick();
+            Assert.AreEqual("Day 5", dayText.text);
+            Assert.AreEqual("Deadline... TONIGHT!\nTarget... 50\nTime banked... 24", summaryText.text);
+
+            contracts.ResetDeadline();
+            screen.ManagedLateTick();
+            Assert.AreEqual(string.Empty, summaryText.text);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
     [Test]
     public void ContractTypesShareIndependentLifecycleState()
     {

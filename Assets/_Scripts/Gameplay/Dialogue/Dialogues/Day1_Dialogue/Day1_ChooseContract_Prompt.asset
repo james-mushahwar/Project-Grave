@@ -15,7 +15,7 @@ MonoBehaviour:
   _dialogueType: 0
   _dialogueEvent: 100
   _phrases:
-  - _text: 'Sign a contract and start your day. Finish them all to earn more pay.  '
+  - _text: 'Come, start your day over here. '
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -25,6 +25,7 @@ MonoBehaviour:
     _startOfPhraseWait: 0.25
     _endOfPhraseWait: 2
     _closeTextBox: 1
+    _requireInputToFinish: 0
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 0
