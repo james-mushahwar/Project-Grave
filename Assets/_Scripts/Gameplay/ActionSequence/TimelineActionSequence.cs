@@ -47,6 +47,17 @@ namespace _Scripts.Gameplay.ActionSequence {
         {
             if (CanPlay())
             {
+                if (_playableDirector == null || _playableDirector.playableAsset == null)
+                {
+                    Debug.LogError("Cannot start action sequence: the playable director or timeline is missing.", this);
+                    return false;
+                }
+
+                if (!_isPaused)
+                {
+                    ActionSequenceManager.Instance.TrySnapPlayerOnSequenceStart(_actionSequenceSettings);
+                }
+
                 _playableDirector.Play();
                 _isPaused = false;
                 return true;

@@ -17,6 +17,7 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
         private FVirtualCamera _overviewCamera;
         [SerializeField]
         private FVirtualCamera _receptionistCamera;
+        [SerializeField] private Transform _playerSnapTarget;
 
         #region Visuals
         [SerializeField]
@@ -52,6 +53,7 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
 
         public bool CanTick { get; set; }
         public FVirtualCamera ReceptionistCamera { get => _receptionistCamera; }
+        public Transform PlayerSnapTarget => _playerSnapTarget;
 
         // waits for the hourglass view to be active, then until all unbanked time has been poured into the hourglass
         public IEnumerator WaitForBankingComplete()
@@ -102,7 +104,7 @@ namespace _Scripts.Gameplay.Architecture.Hourglass {
         {
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
-            CanTick = pc.PlayerControllerState == EPlayerControllerState.Hourglass;
+            CanTick = ContractsManager.Instance.IsDeadlineContractActive;
 
             _minimumHourglassQuota.gameObject.SetActive(CanTick);
             _exceptionalPerformanceReward.gameObject.SetActive(CanTick);

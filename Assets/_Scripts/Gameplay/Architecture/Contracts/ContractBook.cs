@@ -19,10 +19,12 @@ public class ContractBook : MorgueActor, IInteractable
     private List<ContractActor> _deadlineContractPages = new List<ContractActor>();
 
     [SerializeField] private ContractPageLayout _pageLayout;
+    [SerializeField] private Transform _playerSnapTarget;
 
     public List<ContractActor> ContractPages => _contractPages;
     public List<ContractActor> DeadlineContractPages => _deadlineContractPages;
     public ContractPageLayout PageLayout => _pageLayout;
+    public Transform PlayerSnapTarget => _playerSnapTarget;
 
     [SerializeField]
     private FVirtualCamera _contractCamera;

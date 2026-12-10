@@ -94,6 +94,54 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
         }
 
+        public bool HasPlayerSnapSequence
+        {
+            get
+            {
+                foreach (var actionSequence in _currentMajorActionSequences)
+                {
+                    if (actionSequence.ActionSequenceSettings.PlayerSnapTarget != null)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        public bool HasCriticalActionSequence
+        {
+            get
+            {
+                foreach (var actionSequence in _currentMajorActionSequences)
+                {
+                    if (actionSequence.ActionSequenceSettings.IsCritical)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        // best effort: a failed snap never stops the sequence from playing
+        public void TrySnapPlayerOnSequenceStart(ActionSequenceSettings settings)
+        {
+            if (settings.PlayerSnapTarget == null)
+            {
+                return;
+            }
+
+            var playerManager = PlayerManager.Instance;
+            if (playerManager == null || playerManager.CurrentPlayerController == null)
+            {
+                Debug.LogError("Cannot snap player for action sequence: no player is available.", this);
+                return;
+            }
+
+            playerManager.CurrentPlayerController.TrySnapPlayerHolderTo(settings.PlayerSnapTarget);
+        }
+
         public bool JustStartedDay
         {
             get
@@ -492,6 +540,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         [SerializeField] private EActionSequenceType _actionSequenceType;
         [SerializeField] private EActionSequencePriority _actionSequencePriority;
         [SerializeField] private EActionSequenceEvent _actionSequenceEvent;
+        [Tooltip("Optional parent transform for the player holder on a new sequence start.")]
+        [SerializeField] private Transform _playerSnapTarget;
+
+        public Transform PlayerSnapTarget => _playerSnapTarget;
 
         public bool IsCritical
         {

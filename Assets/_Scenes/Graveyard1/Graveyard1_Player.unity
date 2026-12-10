@@ -432,6 +432,7 @@ MonoBehaviour:
     _actionSequenceType: 0
     _actionSequencePriority: 0
     _actionSequenceEvent: 10000
+    _playerSnapTarget: {fileID: 0}
   _playableDirector: {fileID: 781777856}
   _runtimeId: {fileID: 781777862}
   _onFinishedActionSequence: 0

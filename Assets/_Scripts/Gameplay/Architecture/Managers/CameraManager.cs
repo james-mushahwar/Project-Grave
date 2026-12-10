@@ -283,14 +283,10 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 bool hourglassView = vCamType == EVirtualCameraType.Hourglass_Selection_Overview;
                 
                 {
-                    Debug.Log("Activated New VCam");
-                    Transform playerHolder = PlayerManager.Instance.CurrentPlayerController.PlayerCharacterHolder;
-                    Transform newPlayerHolderParent = contractView || hourglassView ? null : GetVirtualCamera(PlayerManager.Instance.CurrentPlayerController.RuntimeID, EVirtualCameraType.FirstPersonView_Normal).transform;
-                    if (playerHolder.parent != newPlayerHolderParent)
-                    {
-                        playerHolder.SetParent(newPlayerHolderParent);
-                        Debug.Log("Set new player holder parent");
-                    }
+                    PlayerController player = PlayerManager.Instance.CurrentPlayerController;
+                    Transform newPlayerHolderParent = contractView || hourglassView ? null : GetVirtualCamera(player.RuntimeID, EVirtualCameraType.FirstPersonView_Normal).transform;
+                    player.SetPlayerHolderViewParent(newPlayerHolderParent,
+                        preserveSnap: contractView || hourglassView || ActionSequenceManager.Instance.HasPlayerSnapSequence);
                 }
                 bool activate = false;
 

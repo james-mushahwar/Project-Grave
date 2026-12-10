@@ -10,6 +10,8 @@ namespace _Scripts.Gameplay.UI.DayLoadingScreen {
         public bool CanTick { get; set; }
 
         [SerializeField] private TextMeshProUGUI _dayText;
+        [SerializeField] private TextMeshProUGUI _deadlineSummaryText;
+
         private StringBuilder _sb = new StringBuilder();
         private int _currentDay = -1;
 
@@ -32,6 +34,8 @@ namespace _Scripts.Gameplay.UI.DayLoadingScreen {
                 _sb.Append("Day ");
                 _sb.Append(_currentDay);
                 _dayText.text = _sb.ToString();
+
+                _deadlineSummaryText.text = "Deadline: " + ContractsManager.Instance.TargetDeadlineTimeCurrency.ToString();
             }
         }
 

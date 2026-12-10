@@ -129,6 +129,10 @@ namespace _Scripts.Gameplay.Player.Controller{
         #region PlayerCharacter
         [SerializeField]
         private Transform _playerCharacterHolder;
+        private Vector3 _initialPlayerHolderLocalPosition;
+        private Quaternion _initialPlayerHolderLocalRotation;
+        private bool _hasInitialPlayerHolderPose;
+        private Transform _playerHolderSnapTarget;
 
         public Transform PlayerCharacterHolder
         {
@@ -233,6 +237,71 @@ namespace _Scripts.Gameplay.Player.Controller{
         public float MoveSpeed { get => moveSpeed; }
         public Vector3 Velocity { get => velocity; }
         public Vector3 MoveVector { get => _moveVector; }
+
+        public bool TrySnapPlayerHolderTo(Transform target)
+        {
+            if (target == null)
+            {
+                Debug.LogError("Cannot snap player holder: the target is missing.", this);
+                return false;
+            }
+
+            if (_playerCharacterHolder == null)
+            {
+                Debug.LogError("Cannot snap player holder: the holder is missing.", this);
+                return false;
+            }
+
+            if (target == _playerCharacterHolder || target.IsChildOf(_playerCharacterHolder))
+            {
+                Debug.LogError("Cannot snap player holder: the target is inside the holder.", this);
+                return false;
+            }
+
+            _playerCharacterHolder.SetParent(target, false);
+            _playerCharacterHolder.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            _playerHolderSnapTarget = target;
+            return true;
+        }
+
+        public void SetPlayerHolderViewParent(Transform parent, bool preserveSnap = false)
+        {
+            if (_playerCharacterHolder == null)
+            {
+                Debug.LogError("Cannot reparent player holder: the holder is missing.", this);
+                return;
+            }
+
+            if (preserveSnap && _playerHolderSnapTarget != null)
+            {
+                return;
+            }
+
+            bool wasSnapped = _playerHolderSnapTarget != null;
+            if (_playerCharacterHolder.parent == parent && !wasSnapped)
+            {
+                return;
+            }
+
+            if (parent == null)
+            {
+                _playerCharacterHolder.SetParent(null, true);
+                _playerHolderSnapTarget = null;
+                return;
+            }
+
+            if (!_hasInitialPlayerHolderPose)
+            {
+                Debug.LogError("Cannot reparent player holder: its initial pose was not captured.", this);
+                return;
+            }
+
+            _playerCharacterHolder.SetParent(parent, false);
+            _playerCharacterHolder.localPosition = _initialPlayerHolderLocalPosition;
+            _playerCharacterHolder.localRotation = _initialPlayerHolderLocalRotation;
+            _playerHolderSnapTarget = null;
+        }
+
         public Vector3 FacingDirection { get => this.transform.forward; }
         public float FacingDirectionChange
         {
@@ -245,6 +314,19 @@ namespace _Scripts.Gameplay.Player.Controller{
 
                 return Vector3.SignedAngle(FacingDirection, _previousFacingDirection, Vector3.up);
             }
+        }
+
+        private void Awake()
+        {
+            if (_playerCharacterHolder == null)
+            {
+                Debug.LogError("Cannot capture player holder pose: the holder is missing.", this);
+                return;
+            }
+
+            _initialPlayerHolderLocalPosition = _playerCharacterHolder.localPosition;
+            _initialPlayerHolderLocalRotation = _playerCharacterHolder.localRotation;
+            _hasInitialPlayerHolderPose = true;
         }
 
         private void Start()
@@ -1476,6 +1558,8 @@ namespace _Scripts.Gameplay.Player.Controller{
                 return;
             }
 
+            bool criticalActionSequencePlaying = ActionSequenceManager.Instance.HasCriticalActionSequence;
+
             CursorLockMode cursorLock = CursorLockMode.Locked;
 
             MasterPlayerInput mpi = InputManager.Instance.MasterPlayerInput;
@@ -1541,6 +1625,12 @@ namespace _Scripts.Gameplay.Player.Controller{
                     case EPlayerControllerState.Contracts:
                         cursorLock = CursorLockMode.Confined;
 
+                        Transform contractSnapTarget = ContractsManager.Instance.ContractBook.PlayerSnapTarget;
+                        if (!criticalActionSequencePlaying && contractSnapTarget != null)
+                        {
+                            TrySnapPlayerHolderTo(contractSnapTarget);
+                        }
+
                         StartCoroutine(ContractsManager.Instance.ContractBook.PageLayout.OpenPages());
                         mpi.Game.Movement.performed += OnContracts_Navigate;
                         mpi.Game.Select.started += OnContracts_Select;
@@ -1554,6 +1644,13 @@ namespace _Scripts.Gameplay.Player.Controller{
 
                     case EPlayerControllerState.Hourglass:
                         cursorLock = CursorLockMode.Confined;
+
+                        Transform hourglassSnapTarget = HourglassManager.Instance.HourglassSelector.PlayerSnapTarget;
+                        if (!criticalActionSequencePlaying && hourglassSnapTarget != null)
+                        {
+                            TrySnapPlayerHolderTo(hourglassSnapTarget);
+                        }
+
                         mpi.Game.Movement.performed += OnHourglass_Navigate;
                         mpi.Game.Select.started += OnHourglass_Select;
                         mpi.Game.Back.started += OnHourglass_Back;

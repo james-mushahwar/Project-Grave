@@ -54,27 +54,21 @@ namespace _Scripts.Gameplay.ActionSequence
         public bool Play()
         {
             if (!CanPlay()) return false;
+            System.Func<IEnumerator> routine = ActionSequenceManager.Instance.TryGetRoutine(_actionSequenceSettings.ActionSequenceEvent);
+            if (routine == null) return false;
+            ActionSequenceManager.Instance.TrySnapPlayerOnSequenceStart(_actionSequenceSettings);
 
             // Start the wrapper that handles the cleanup
-            _routinePlaying = StartCoroutine(SequenceWrapper());
+            _routinePlaying = StartCoroutine(SequenceWrapper(routine));
             return true;
         }
 
-        private IEnumerator SequenceWrapper()
+        private IEnumerator SequenceWrapper(System.Func<IEnumerator> routine)
         {
             OnStarted();
 
-            // 1. Get the factory function from the manager
-            System.Func<IEnumerator> routine = ActionSequenceManager.Instance.TryGetRoutine(_actionSequenceSettings.ActionSequenceEvent);
-
-            if (routine != null)
-            {
-                // 2. Invoke the factory () to spin up a completely fresh IEnumerator instance
-                IEnumerator freshEnumerator = routine();
-
-                // 3. Safely yield it (no .Reset() needed!)
-                yield return StartCoroutine(freshEnumerator);
-            }
+            IEnumerator freshEnumerator = routine();
+            yield return StartCoroutine(freshEnumerator);
 
             OnCompleted();
         }
