@@ -524,6 +524,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
             pc.RequestPlayerControllerState(EPlayerControllerState.Normal);
 
+            pc.TogglePlayerCharacterHolder(false); // hide
+
             CameraManager.Instance.ActivateVirtualCamera(HourglassManager.Instance.HourglassSelector.ReceptionistCamera.VirtualCamera);
 
             yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
@@ -611,6 +613,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             CharacterAnimation anim = new CharacterAnimation(EMorgueCharacter.Receptionist, EMorgueCharacterAnimationType.None, true);
             AnimationManager.Instance.AnimateCharacter(anim);
 
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+            if (pc != null)
+            {
+                pc.TogglePlayerCharacterHolder(true);
+            }
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
 

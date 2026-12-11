@@ -347,6 +347,40 @@ public class ActionSequenceManagerTests
 
         Assert.AreEqual(player.transform, player.PlayerCharacterHolder.parent);
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ArmVisibilityTogglesOnlySelectedAnimatorGameObject(bool leftArm)
+    {
+        var player = CreatePlayer();
+        var left = new GameObject("Left arm");
+        var right = new GameObject("Right arm");
+        left.transform.SetParent(player.transform);
+        right.transform.SetParent(player.transform);
+        var leftAnimator = left.AddComponent<Animator>();
+        var rightAnimator = right.AddComponent<Animator>();
+        var characterAnimator = right.AddComponent<PlayerCharacterAnimator>();
+        SetField(characterAnimator, "_leftArmAnimator", leftAnimator);
+        SetField(characterAnimator, "_normalAnimator", rightAnimator);
+        SetField(player, "_playerCharacterAnimator", characterAnimator);
+
+        player.SetLeftArmVisible(false);
+        Assert.AreEqual(!leftArm, left.activeSelf);
+        Assert.AreEqual(leftArm, right.activeSelf);
+
+        player.SetLeftArmVisible(true);
+        Assert.IsTrue(left.activeSelf);
+        Assert.IsTrue(right.activeSelf);
+    }
+
+    [Test]
+    public void ArmVisibilityReportsMissingAnimators()
+    {
+        var player = CreatePlayer();
+        LogAssert.Expect(LogType.Error, "Cannot set arm visibility: an arm animator is missing.");
+        player.SetLeftArmVisible(false);
+    }
+
     private PlayerController CreatePlayer()
     {
         var playerObject = new GameObject("Player");

@@ -35,6 +35,7 @@ namespace _Scripts.Gameplay.Animate.Player{
         private Animator _leftArmAnimator;
 
         public Animator CurrentAnimator { get { return _normalAnimator; } }
+        public Animator LeftArmAnimator { get { return _leftArmAnimator; } }
 
         private Tweener _playbackSpeedTweener;
         private float _sawingAmount; // 0 to 1

@@ -145,6 +145,36 @@ namespace _Scripts.Gameplay.Player.Controller{
         {
             get { return _playerCharacterAnimator; }
         }
+
+        private void SetArmsVisible(bool visible, bool leftArm)
+        {
+            Animator armAnimator = _playerCharacterAnimator == null
+                ? null
+                : leftArm ? _playerCharacterAnimator.LeftArmAnimator : _playerCharacterAnimator.CurrentAnimator;
+            if (armAnimator == null)
+            {
+                Debug.LogError("Cannot set arm visibility: an arm animator is missing.", this);
+                return;
+            }
+
+            armAnimator.gameObject.SetActive(visible);
+        }
+
+        public void SetBothArmsVisible(bool visible)
+        {
+            SetArmsVisible(visible, true);
+            SetArmsVisible(visible, false);
+        }
+
+        public void SetLeftArmVisible(bool visible)
+        {
+            SetArmsVisible(visible, true);
+        }
+
+        public void SetRightArmVisible(bool visible)
+        {
+            SetArmsVisible(visible, false);
+        }
         #endregion
 
         #region PlayerStorage
@@ -300,6 +330,19 @@ namespace _Scripts.Gameplay.Player.Controller{
             _playerCharacterHolder.localPosition = _initialPlayerHolderLocalPosition;
             _playerCharacterHolder.localRotation = _initialPlayerHolderLocalRotation;
             _playerHolderSnapTarget = null;
+
+            SetBothArmsVisible(true);
+        }
+
+        public void TogglePlayerCharacterHolder(bool show)
+        {
+            if (_playerCharacterHolder == null)
+            {
+                Debug.LogError("Cannot toggle player holder: the holder is missing.", this);
+                return;
+            }
+
+            _playerCharacterHolder.gameObject.SetActive(show);
         }
 
         public Vector3 FacingDirection { get => this.transform.forward; }
@@ -1640,6 +1683,8 @@ namespace _Scripts.Gameplay.Player.Controller{
                         // Resets the active rig back to zero weight smoothly
                         ERigBehaviourType rigBehaviourType = ContractsManager.Instance.ContractRigBehaviour;
                         PlayerCharacterAnimator.TriggerRigTransition(rigBehaviourType, null, 1.0f, 1.5f);
+
+                        SetLeftArmVisible(false);
                         break;
 
                     case EPlayerControllerState.Hourglass:
@@ -1656,6 +1701,9 @@ namespace _Scripts.Gameplay.Player.Controller{
                         mpi.Game.Back.started += OnHourglass_Back;
 
                         MorgueManager.Instance.Receptionist.ToggleHidden(true, true);
+
+                        SetLeftArmVisible(false);
+
                         break;
                     default:
                         break;
@@ -1738,6 +1786,9 @@ namespace _Scripts.Gameplay.Player.Controller{
                         ERigBehaviourType rigBehaviourType = ContractsManager.Instance.ContractRigBehaviour;
                         //PlayerCharacterAnimator.TriggerRigTransition(rigBehaviourType, null, 0.0f, 1.0f);
                         PlayerCharacterAnimator.SetAllRigWeights();
+
+                        SetLeftArmVisible(true);
+
                         break;
 
                     case EPlayerControllerState.Hourglass:
@@ -1746,6 +1797,9 @@ namespace _Scripts.Gameplay.Player.Controller{
                         mpi.Game.Back.started -= OnHourglass_Back;
 
                         MorgueManager.Instance.Receptionist.ToggleHidden(false, true);
+
+                        SetLeftArmVisible(true);
+
                         break;
 
                     default:
