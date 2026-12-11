@@ -178,6 +178,47 @@ public class MorgueContractTests
     }
 
     [Test]
+    public void DeadlineContractPageDisplaysOnlyItsTexture()
+    {
+        var prefab = Resources.Load<ContractBook>("Prefabs/Gameplay/World/Contract/ContractBook");
+        Assert.IsNotNull(prefab);
+
+        var book = Object.Instantiate(prefab);
+        var texture = new Texture2D(1, 1);
+        try
+        {
+            var deadline = new DeadlineContract();
+            typeof(DeadlineContract).GetField("_contractPicture", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(deadline, texture);
+
+            var page = book.DeadlineContractPages[0] as PageContractActor;
+            Assert.IsNotNull(page);
+            page.DisplayDeadlineContract(deadline);
+
+            var timeCurrencyText = typeof(PageContractActor)
+                .GetField("_timeCurrencyTMP", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(page) as TextMeshPro;
+            Assert.IsFalse(timeCurrencyText.enabled);
+
+            bool textureApplied = false;
+            foreach (var material in page.TargetRenderer.materials)
+            {
+                if (material.GetTexture("_BaseMap") == texture)
+                {
+                    textureApplied = true;
+                    break;
+                }
+            }
+            Assert.IsTrue(textureApplied);
+        }
+        finally
+        {
+            Object.DestroyImmediate(book);
+            Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
     public void ContractPageLayoutStacksAndSpreadsActiveMeshesAndActors()
     {
         var root = new GameObject("Layout test");

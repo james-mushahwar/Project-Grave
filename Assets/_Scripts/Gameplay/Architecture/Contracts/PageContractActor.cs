@@ -107,11 +107,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
 
             ChangeBaseMap(contract.ContractPicture != null ? contract.ContractPicture : _pageMissingTexture, 0);
             Enable();
-
-            if (_timeCurrencyTMP)
-            {
-                _timeCurrencyTMP.text = contract.TargetTimeBanked.ToString();
-            }
+            _timeCurrencyTMP.enabled = false;
         }
 
         public override void HideContract()
