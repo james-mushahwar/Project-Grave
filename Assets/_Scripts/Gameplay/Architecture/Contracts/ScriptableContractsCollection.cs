@@ -16,7 +16,11 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             Hard,
         }
 
-        [Header("Pre-made contracts")]
+        [Header("Deadline Contracts")]
+        [SerializeField]
+        private List<DeadlineContract> _premadeDeadlineContracts = new List<DeadlineContract>();
+
+        [Header("Body Contracts")]
         [SerializeField]
         private List<MorgueContract> _premadeContracts_Easy;
         [SerializeField]
@@ -24,6 +28,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
         [SerializeField]
         private List<MorgueContract> _premadeContracts_Hard;
 
+        [Header("Body Part Contracts")]
         [SerializeField]
         private List<BodyPartMorgueContract> _premadeBodyPartContracts_Easy;
         [SerializeField]
@@ -33,21 +38,28 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
 
         public T GetMorgueContract<T>(EContractDifficulty difficulty = EContractDifficulty.None) where T : MorgueContract, new()
         {
-            T checkType = default(T);
             if (difficulty == EContractDifficulty.None)
             {
                 return null;
             }
 
             List<T> contracts = GetContracts<T>(difficulty);
-            int randomIndex = Random.Range(0, contracts.Count + 1);
+            if (contracts.Count == 0)
+            {
+                return null;
+            }
+
+            int randomIndex = Random.Range(0, contracts.Count);
             Debug.Log("Chosen contract index is:" + randomIndex);
 
             T contract = (contracts[randomIndex]);
 
-            T newContract = (T)contract.Clone();
+            return (T)contract.Clone();
+        }
 
-            return newContract;
+        public List<DeadlineContract> GetDeadlineContracts()
+        {
+            return _premadeDeadlineContracts;
         }
 
         private List<T> GetContracts<T>(EContractDifficulty difficulty) where T : MorgueContract

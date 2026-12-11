@@ -120,6 +120,7 @@ public class MorgueContractTests
     public void DeadlineChoiceSwitchesDisplaysAndLimitsChoicesToAvailablePages()
     {
         var root = new GameObject("Contract display test");
+        var collection = ScriptableObject.CreateInstance<ScriptableContractsCollection>();
         try
         {
             var manager = root.AddComponent<ContractsManager>();
@@ -135,7 +136,10 @@ public class MorgueContractTests
             SetManagerField(manager, "_officeContractDisplays", new List<ContractActor> { bodyDisplay });
             SetManagerField(manager, "_deadlineContractDisplays", new List<ContractActor> { deadlineDisplay });
             SetManagerField(manager, "_selectableContracts", new List<MorgueContract> { body });
-            SetManagerField(manager, "_deadlineContractPool", new List<DeadlineContract> { new DeadlineContract(), new DeadlineContract() });
+            typeof(ScriptableContractsCollection)
+                .GetField("_premadeDeadlineContracts", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(collection, new List<DeadlineContract> { new DeadlineContract(), new DeadlineContract() });
+            SetManagerField(manager, "_contractCollection", collection);
             SetManagerField(manager, "_deadlineChoicesCount", 2);
 
             manager.RefreshContracts();
@@ -158,6 +162,7 @@ public class MorgueContractTests
         finally
         {
             Object.DestroyImmediate(root);
+            Object.DestroyImmediate(collection);
         }
     }
 

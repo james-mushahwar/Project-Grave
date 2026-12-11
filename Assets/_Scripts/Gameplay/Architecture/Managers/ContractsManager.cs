@@ -131,12 +131,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
     public class DeadlineContract : MorgueContractBase
     {
         [SerializeField]
+        private string _deadlineTitle;
+        [SerializeField]
         private int _deadlineDays;
         [SerializeField]
         private int _targetTimeBanked;
         [SerializeField]
         private Texture2D _contractPicture;
-
+        public string DeadlineTitle => _deadlineTitle;
         public Texture2D ContractPicture => _contractPicture;
 
         public int DeadlineDays
@@ -335,8 +337,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
         }
 
-        [SerializeField]
-        private List<DeadlineContract> _deadlineContractPool = new List<DeadlineContract>();
         [SerializeField]
         private int _deadlineChoicesCount = 2;
         private List<DeadlineContract> _deadlineChoices = new List<DeadlineContract>();
@@ -549,7 +549,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return false;
             }
 
-            List<DeadlineContract> pool = _deadlineContractPool.Where(x => x != null).OrderBy(x => UnityEngine.Random.value).ToList();
+            if (_contractCollection == null)
+            {
+                Debug.LogError("No contract collection assigned on " + name, this);
+                return false;
+            }
+
+            List<DeadlineContract> pool = _contractCollection.GetDeadlineContracts()
+                .Where(x => x != null)
+                .OrderBy(x => UnityEngine.Random.value)
+                .ToList();
             if (Mathf.Min(pool.Count, _deadlineChoicesCount) > _deadlineContractDisplays.Count)
             {
                 Debug.LogWarning("Not enough deadline contract displays for all configured choices on " + name, this);
