@@ -16,6 +16,8 @@ namespace _Scripts.Gameplay.UI.Contract {
         [SerializeField]
         private UIMarkerGroup _markerGroup;
         [SerializeField]
+        private bool _showContractMarkers;
+        [SerializeField]
         private string _contractMarkerTag;
 
         private List<UIMarker> _contractUIMarkers;
@@ -35,12 +37,16 @@ namespace _Scripts.Gameplay.UI.Contract {
             {
                 CanTick = true;
                 gameObject.SetActive(true);
-                RefreshMarkers();
+                if (_showContractMarkers)
+                {
+                    RefreshMarkers();
+                }
             }
         }
 
         public void Setup()
         {
+            _markerGroup.gameObject.SetActive(_showContractMarkers);
             _contractUIMarkers = new List<UIMarker>();
             _contractUIMarkers = _markerGroup.GetComponentsInChildren<UIMarker>(true).Where(x => x.gameObject.tag == _contractMarkerTag).ToList();
             
@@ -69,7 +75,7 @@ namespace _Scripts.Gameplay.UI.Contract {
                 }
             }
 
-            if (CanTick)
+            if (CanTick && _showContractMarkers)
             {
                 if (_displayedContractsCount != ContractsManager.Instance.DisplayedContractsCount)
                 {
