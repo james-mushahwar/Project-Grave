@@ -13,18 +13,9 @@ MonoBehaviour:
   m_Name: ContractCollectionSO_Starter
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.Architecture.Contracts.ScriptableContractsCollection
   _premadeDeadlineContracts:
-  - _deadlineTitle: A Key Finding
-    _deadlineDays: 3
-    _targetTimeBanked: 10
-    _contractPicture: {fileID: 2800000, guid: c3bc8045ccf4123478b5a6b5176bff7d, type: 3}
-  - _deadlineTitle: Banquet For One
-    _deadlineDays: 3
-    _targetTimeBanked: 15
-    _contractPicture: {fileID: 2800000, guid: e68d60206d8d88248b104f26702f0d24, type: 3}
-  - _deadlineTitle: A Pointless Prize
-    _deadlineDays: 4
-    _targetTimeBanked: 20
-    _contractPicture: {fileID: 2800000, guid: e68d60206d8d88248b104f26702f0d24, type: 3}
+  - {fileID: 11400000, guid: fcac0ef62d6b4ae6a45f277eb7273e2f, type: 2}
+  - {fileID: 11400000, guid: 92a932a7f8b747af85d93c81fa7217fe, type: 2}
+  - {fileID: 11400000, guid: a9aca75b640d45b5b6082835d0ad5257, type: 2}
   _premadeContracts_Easy:
   - _contractType: 1
     _requirements:

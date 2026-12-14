@@ -128,31 +128,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
 
     [Serializable]
-    public class DeadlineContract : MorgueContractBase
-    {
-        [SerializeField]
-        private string _deadlineTitle;
-        [SerializeField]
-        private int _deadlineDays;
-        [SerializeField]
-        private int _targetTimeBanked;
-        [SerializeField]
-        private Texture2D _contractPicture;
-        public string DeadlineTitle => _deadlineTitle;
-        public Texture2D ContractPicture => _contractPicture;
-
-        public int DeadlineDays
-        {
-            get => _deadlineDays;
-        }
-
-        public int TargetTimeBanked
-        {
-            get => _targetTimeBanked;
-        }
-    }
-
-    [Serializable]
     public class BodyPartMorgueContract : MorgueContract
     {
         [SerializeField]
@@ -306,7 +281,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         } 
 
         #region Deadline Contract
-        private DeadlineContract _activeDeadlineContract;
+        private ScriptableDeadlineContract _activeDeadlineContract;
+        public ScriptableDeadlineContract ActiveDeadlineContract => _activeDeadlineContract;
 
         // last day (inclusive) to meet the active deadline, 0 when none is active
         private int _deadlineDay;
@@ -339,7 +315,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         [SerializeField]
         private int _deadlineChoicesCount = 2;
-        private List<DeadlineContract> _deadlineChoices = new List<DeadlineContract>();
+        private List<ScriptableDeadlineContract> _deadlineChoices = new List<ScriptableDeadlineContract>();
         private bool _isChoosingDeadline;
         private int _savedHighlightedContractIndex;
 
@@ -555,7 +531,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return false;
             }
 
-            List<DeadlineContract> pool = _contractCollection.GetDeadlineContracts()
+            List<ScriptableDeadlineContract> pool = _contractCollection.GetDeadlineContracts()
                 .Where(x => x != null)
                 .OrderBy(x => UnityEngine.Random.value)
                 .ToList();
@@ -589,8 +565,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return;
             }
 
-            DeadlineContract chosen = _deadlineChoices[_playerHighlightedContractIndex];
-            chosen.ActivateContract(true);
+            ScriptableDeadlineContract chosen = _deadlineChoices[_playerHighlightedContractIndex];
             _activeDeadlineContract = chosen;
             _targetDeadlineTimeCurrency = chosen.TargetTimeBanked;
             _deadlineDay = MorgueManager.Instance.DayCount + chosen.DeadlineDays - 1;

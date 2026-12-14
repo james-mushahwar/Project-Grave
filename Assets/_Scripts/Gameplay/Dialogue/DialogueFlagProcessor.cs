@@ -7,8 +7,12 @@ namespace _Scripts.Gameplay.Dialogue
     // Replaces flags such as /DAYS_REMAINING in dialogue text with runtime values
     public static class DialogueFlagProcessor
     {
+        #region Deadline
         public const string DaysRemaining = "/DAYS_REMAINING";
         public const string TargetTimeBanked = "/TARGET_TIME_BANKED";
+        #endregion
+        #region Receptionist
+        #endregion
 
         public static string Process(string text)
         {

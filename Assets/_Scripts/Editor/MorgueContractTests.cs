@@ -5,6 +5,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Reflection;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 
 public class MorgueContractTests
@@ -13,6 +14,7 @@ public class MorgueContractTests
     public void DayLoadingScreenShowsCurrentDeadlineSummary()
     {
         var root = new GameObject("Day loading summary test");
+        var deadline = ScriptableObject.CreateInstance<ScriptableDeadlineContract>();
         try
         {
             var morgue = root.AddComponent<MorgueManager>();
@@ -32,7 +34,7 @@ public class MorgueContractTests
             Assert.AreEqual("Day 2", dayText.text);
             Assert.AreEqual(string.Empty, summaryText.text);
 
-            SetManagerField(contracts, "_activeDeadlineContract", new DeadlineContract());
+            SetManagerField(contracts, "_activeDeadlineContract", deadline);
             SetManagerField(contracts, "_deadlineDay", 5);
             SetManagerField(contracts, "_targetDeadlineTimeCurrency", 50);
             collectibles.BankTimeCurrency = 12;
@@ -55,33 +57,34 @@ public class MorgueContractTests
         finally
         {
             Object.DestroyImmediate(root);
+            Object.DestroyImmediate(deadline);
         }
     }
 
     [Test]
-    public void ContractTypesShareIndependentLifecycleState()
+    public void MorgueContractsHaveIndependentLifecycleState()
     {
         IMorgueContract job = new MorgueContract();
-        IMorgueContract deadline = new DeadlineContract();
+        IMorgueContract otherJob = new MorgueContract();
 
         Assert.IsFalse(job.Active);
         Assert.IsFalse(job.IsCompleted());
-        Assert.IsFalse(deadline.Active);
-        Assert.IsFalse(deadline.IsCompleted());
+        Assert.IsFalse(otherJob.Active);
+        Assert.IsFalse(otherJob.IsCompleted());
 
         job.ActivateContract(true);
         job.CompleteContract();
-        Assert.IsFalse(deadline.Active);
-        Assert.IsFalse(deadline.IsCompleted());
+        Assert.IsFalse(otherJob.Active);
+        Assert.IsFalse(otherJob.IsCompleted());
 
-        deadline.ActivateContract(true);
-        deadline.CompleteContract();
+        otherJob.ActivateContract(true);
+        otherJob.CompleteContract();
         job.ActivateContract(false);
 
         Assert.IsFalse(job.Active);
         Assert.IsTrue(job.IsCompleted());
-        Assert.IsTrue(deadline.Active);
-        Assert.IsTrue(deadline.IsCompleted());
+        Assert.IsTrue(otherJob.Active);
+        Assert.IsTrue(otherJob.IsCompleted());
     }
 
     [Test]
@@ -104,16 +107,34 @@ public class MorgueContractTests
     }
 
     [Test]
-    public void SerializedContractFieldsRemainOnTheirConcreteTypes()
+    public void SerializedJobContractRetainsReward()
     {
         var job = JsonUtility.FromJson<MorgueContract>(
             "{\"_reward\":{\"_timeCurrency\":17}}");
-        var deadline = JsonUtility.FromJson<DeadlineContract>(
-            "{\"_deadlineDays\":5,\"_targetTimeBanked\":50}");
-
         Assert.AreEqual(17, job._reward._timeCurrency);
-        Assert.AreEqual(5, deadline.DeadlineDays);
-        Assert.AreEqual(50, deadline.TargetTimeBanked);
+    }
+
+    [Test]
+    public void StarterCollectionRetainsMigratedDeadlineDefinitions()
+    {
+        var collection = AssetDatabase.LoadAssetAtPath<ScriptableContractsCollection>(
+            "Assets/_Scripts/Gameplay/Architecture/Contracts/ContractCollectionSO_Starter.asset");
+        Assert.IsNotNull(collection);
+        var definitions = collection.GetDeadlineContracts();
+        Assert.AreEqual(3, definitions.Count);
+        string[] titles = { "A Key Finding", "Banquet For One", "A Pointless Prize" };
+        int[] days = { 3, 3, 4 };
+        int[] targets = { 10, 15, 20 };
+        string[] textureGuids = { "c3bc8045ccf4123478b5a6b5176bff7d", "e68d60206d8d88248b104f26702f0d24", "e68d60206d8d88248b104f26702f0d24" };
+        for (int i = 0; i < definitions.Count; i++)
+        {
+            Assert.IsNotNull(definitions[i]);
+            Assert.AreEqual(titles[i], definitions[i].DeadlineTitle);
+            Assert.AreEqual(days[i], definitions[i].DeadlineDays);
+            Assert.AreEqual(targets[i], definitions[i].TargetTimeBanked);
+            Assert.IsNotNull(definitions[i].ContractPicture);
+            Assert.AreEqual(textureGuids[i], AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(definitions[i].ContractPicture)));
+        }
     }
 
     [Test]
@@ -121,9 +142,19 @@ public class MorgueContractTests
     {
         var root = new GameObject("Contract display test");
         var collection = ScriptableObject.CreateInstance<ScriptableContractsCollection>();
+        var firstDeadline = ScriptableObject.CreateInstance<ScriptableDeadlineContract>();
+        var secondDeadline = ScriptableObject.CreateInstance<ScriptableDeadlineContract>();
         try
         {
             var manager = root.AddComponent<ContractsManager>();
+            var morgue = root.AddComponent<MorgueManager>();
+            root.AddComponent<PlayerManager>();
+            typeof(MorgueManager).GetField("_dayCount", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(morgue, 2);
+            foreach (var deadline in new[] { firstDeadline, secondDeadline })
+            {
+                typeof(ScriptableDeadlineContract).GetField("_deadlineDays", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(deadline, 4);
+                typeof(ScriptableDeadlineContract).GetField("_targetTimeBanked", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(deadline, 20);
+            }
             var book = root.AddComponent<ContractBook>();
             var bodyDisplay = new GameObject("Body").AddComponent<TestContractActor>();
             var deadlineDisplay = new GameObject("Deadline").AddComponent<TestContractActor>();
@@ -138,7 +169,7 @@ public class MorgueContractTests
             SetManagerField(manager, "_selectableContracts", new List<MorgueContract> { body });
             typeof(ScriptableContractsCollection)
                 .GetField("_premadeDeadlineContracts", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(collection, new List<DeadlineContract> { new DeadlineContract(), new DeadlineContract() });
+                .SetValue(collection, new List<ScriptableDeadlineContract> { firstDeadline, secondDeadline });
             SetManagerField(manager, "_contractCollection", collection);
             SetManagerField(manager, "_deadlineChoicesCount", 2);
 
@@ -152,17 +183,32 @@ public class MorgueContractTests
             Assert.IsFalse(bodyDisplay.Visible);
             Assert.IsNull(bodyDisplay.Contract);
             Assert.IsTrue(deadlineDisplay.Visible);
+            var choices = (List<ScriptableDeadlineContract>)typeof(ContractsManager)
+                .GetField("_deadlineChoices", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(manager);
+            Assert.AreEqual(1, choices.Count);
+            CollectionAssert.Contains(collection.GetDeadlineContracts(), choices[0]);
 
-            SetManagerField(manager, "_isChoosingDeadline", false);
-            manager.RefreshContracts();
+            var selected = choices[0];
+            typeof(ContractsManager).GetMethod("ChooseDeadlineContract", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(manager, null);
+            Assert.AreSame(selected, manager.ActiveDeadlineContract);
+            Assert.IsTrue(manager.IsDeadlineContractActive);
+            Assert.AreEqual(5, manager.DeadlineDay);
+            Assert.AreEqual(20, manager.TargetDeadlineTimeCurrency);
             Assert.IsFalse(deadlineDisplay.Visible);
             Assert.IsTrue(bodyDisplay.Visible);
             Assert.AreSame(body, bodyDisplay.Contract);
+            manager.ResetDeadline();
+            Assert.IsNull(manager.ActiveDeadlineContract);
+            Assert.IsFalse(manager.IsDeadlineContractActive);
+            Assert.AreEqual(4, selected.DeadlineDays);
         }
         finally
         {
             Object.DestroyImmediate(root);
             Object.DestroyImmediate(collection);
+            Object.DestroyImmediate(firstDeadline);
+            Object.DestroyImmediate(secondDeadline);
         }
     }
 
@@ -190,10 +236,10 @@ public class MorgueContractTests
 
         var book = Object.Instantiate(prefab);
         var texture = new Texture2D(1, 1);
+        var deadline = ScriptableObject.CreateInstance<ScriptableDeadlineContract>();
         try
         {
-            var deadline = new DeadlineContract();
-            typeof(DeadlineContract).GetField("_contractPicture", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(ScriptableDeadlineContract).GetField("_contractPicture", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(deadline, texture);
 
             var page = book.DeadlineContractPages[0] as PageContractActor;
@@ -220,6 +266,7 @@ public class MorgueContractTests
         {
             Object.DestroyImmediate(book);
             Object.DestroyImmediate(texture);
+            Object.DestroyImmediate(deadline);
         }
     }
 
@@ -414,7 +461,7 @@ public class TestContractActor : ContractActor
         Visible = contract != null;
     }
 
-    public override void DisplayDeadlineContract(DeadlineContract contract)
+    public override void DisplayDeadlineContract(ScriptableDeadlineContract contract)
     {
         Visible = contract != null;
     }

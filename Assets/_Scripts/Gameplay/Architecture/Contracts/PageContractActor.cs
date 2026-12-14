@@ -95,7 +95,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             }
         }
 
-        public override void DisplayDeadlineContract(DeadlineContract contract)
+        public override void DisplayDeadlineContract(ScriptableDeadlineContract contract)
         {
             Contract = null;
 

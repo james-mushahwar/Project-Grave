@@ -18,7 +18,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
 
         [Header("Deadline Contracts")]
         [SerializeField]
-        private List<DeadlineContract> _premadeDeadlineContracts = new List<DeadlineContract>();
+        private List<ScriptableDeadlineContract> _premadeDeadlineContracts = new List<ScriptableDeadlineContract>();
 
         [Header("Body Contracts")]
         [SerializeField]
@@ -57,7 +57,7 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
             return (T)contract.Clone();
         }
 
-        public List<DeadlineContract> GetDeadlineContracts()
+        public List<ScriptableDeadlineContract> GetDeadlineContracts()
         {
             return _premadeDeadlineContracts;
         }
