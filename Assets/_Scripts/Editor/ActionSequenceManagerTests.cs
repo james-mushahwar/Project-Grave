@@ -3,6 +3,7 @@ using _Scripts.Gameplay.ActionSequence;
 using _Scripts.Gameplay.Animate.Player;
 using _Scripts.Gameplay.Architecture.Managers;
 using _Scripts.Gameplay.General.Identification;
+using _Scripts.Gameplay.General.Morgue;
 using _Scripts.Gameplay.Player.Controller;
 using _Scripts.Gameplay.Settings;
 using _Scripts.Org;
@@ -66,6 +67,28 @@ public class ActionSequenceManagerTests
         Assert.IsFalse(_manager.TryPlayActionSequence(SequenceEvent));
         Assert.IsFalse(_manager.IsPlayingActionSequence(SequenceEvent));
         Assert.IsFalse(_manager.LockPlay);
+    }
+
+    [TestCase(EActionSequenceEvent.Day0_FinishWork, true)]
+    [TestCase(EActionSequenceEvent.Day0_FinishWork, false)]
+    [TestCase(EActionSequenceEvent.DayAny_FinishWork, true)]
+    [TestCase(EActionSequenceEvent.DayAny_FinishWork, false)]
+    public void FinishWorkOnlyStartsTableExitWhenTableIsInRoom(EActionSequenceEvent finishWork, bool tableInRoom)
+    {
+        var operationManager = _objects.AddComponent<OperationManager>();
+        var table = _objects.AddComponent<OperatingTable>();
+        table.TableInRoom = tableInRoom;
+        SetField(operationManager, "_operatingTable", table);
+
+        var settings = new ActionSequenceSettings();
+        SetField(settings, "_actionSequenceEvent", EActionSequenceEvent.Day0_TableExits);
+        var exit = new TestSequence(_objects.AddComponent<RuntimeID>(), settings);
+        _manager.TryRegisterActionSequence(exit);
+
+        _manager.SetPreviousActionSequence(finishWork);
+
+        Assert.AreEqual(finishWork, _manager.PreviousMajorActionSequence);
+        Assert.AreEqual(tableInRoom, exit.IsPlaying());
     }
 
     [TestCase(true)]

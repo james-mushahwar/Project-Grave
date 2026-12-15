@@ -248,16 +248,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             bool changed = _previousMajorActionSequence != newEvent;
             _previousMajorActionSequence = newEvent;
 
-            if (changed)
+            if (changed &&
+                (_previousMajorActionSequence == EActionSequenceEvent.Day0_FinishWork ||
+                 _previousMajorActionSequence == EActionSequenceEvent.DayAny_FinishWork) &&
+                OperationManager.Instance.OperatingTable.TableInRoom)
             {
-                if (_previousMajorActionSequence == EActionSequenceEvent.Day0_FinishWork)
-                {
-                    TryPlayActionSequence(EActionSequenceEvent.Day0_TableExits);
-                }
-                else if (_previousMajorActionSequence == EActionSequenceEvent.DayAny_FinishWork)
-                {
-                    TryPlayActionSequence(EActionSequenceEvent.Day0_TableExits);
-                }
+                TryPlayActionSequence(EActionSequenceEvent.Day0_TableExits);
             }
         }
 

@@ -21,6 +21,6 @@
 - **Async & Coroutines**: State clearly whether `async/await` or coroutines are used, and handle cancellation/destruction cleanly.
 
 ## Testing & Verification
-- Follow existing Edit Mode / Play Mode test conventions when adding or updating logic.
+- When explicitly asked to add or update tests, follow existing Edit Mode / Play Mode test conventions.
 - Point out edge cases, null/missing-reference risks, and Unity Editor / Play Mode steps needed to verify changes.
-- Skip making test scripts unless I specify to make tests.
+- Do not create or modify test scripts unless I explicitly ask for tests.
