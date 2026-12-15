@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8797936349771960083}
   - component: {fileID: 4509517719555928419}
+  - component: {fileID: 3176148014375876410}
+  - component: {fileID: 3176148014375876411}
   m_Layer: 7
   m_Name: Pulley
   m_TagString: Untagged
@@ -46,8 +48,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _operatingTable: {fileID: 0}
+  _pulleySequence: {fileID: 3176148014375876411}
   _pulleyAnimation: {fileID: 4788568033053715983}
   _triggerAnimType: 0
+  _handleTransfrom: {fileID: 6228535987886523967}
+--- !u!114 &3176148014375876410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3262574100809943104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c326a8f33ea0544a80821936d6e98be, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.General.Identification.RuntimeID
+  _defaultID: 66d8b63e-ed84-4c5c-bb18-5a30325802b7
+--- !u!114 &3176148014375876411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3262574100809943104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de41b1611d512f148851fe04d9fcbe31, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.ActionSequence.RoutineActionSequence
+  _actionSequenceSettings:
+    _isCritical: 0
+    _lockPlay: 1
+    _actionSequenceType: 0
+    _actionSequencePriority: 0
+    _actionSequenceEvent: 10100
+    _playerSnapTarget: {fileID: 0}
+  _runtimeId: {fileID: 3176148014375876410}
 --- !u!1 &5832497956814541698
 GameObject:
   m_ObjectHideFlags: 0

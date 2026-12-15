@@ -8,6 +8,7 @@ using _Scripts.Gameplay.Settings;
 using _Scripts.Org;
 using Cinemachine;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.Playables;
@@ -65,6 +66,62 @@ public class ActionSequenceManagerTests
         Assert.IsFalse(_manager.TryPlayActionSequence(SequenceEvent));
         Assert.IsFalse(_manager.IsPlayingActionSequence(SequenceEvent));
         Assert.IsFalse(_manager.LockPlay);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void PulleySequenceLocksPlayWithoutChangingStoryProgress(bool fullGame)
+    {
+        SetField(_settings, "_playFullGame", fullGame);
+        SetField(_manager, "_previousMajorActionSequence", EActionSequenceEvent.Day0_AssistantEnters);
+        SetField(_manager, "_previousAnyActionSequence", EActionSequenceEvent.Day0_TableExits);
+        SetField(_manager, "_actionSequenceEventCounter", 2);
+
+        var settings = new ActionSequenceSettings();
+        SetField(settings, "_actionSequenceEvent", EActionSequenceEvent.DayAny_UsePulley);
+        var pulley = new TestSequence(_objects.AddComponent<RuntimeID>(), settings);
+        _manager.TryRegisterActionSequence(pulley);
+
+        Assert.IsTrue(_manager.TryPlayActionSequence(EActionSequenceEvent.DayAny_UsePulley));
+        Assert.IsTrue(_manager.LockPlay);
+        Assert.IsTrue(_manager.IsPlayingActionSequence(EActionSequenceEvent.DayAny_UsePulley));
+        Assert.AreEqual(EActionSequenceEvent.Day0_AssistantEnters, _manager.PreviousMajorActionSequence);
+        Assert.AreEqual(EActionSequenceEvent.Day0_TableExits, GetField(_manager, "_previousAnyActionSequence"));
+        Assert.AreEqual(2, GetField(_manager, "_actionSequenceEventCounter"));
+
+        pulley.OnCompleted();
+        Assert.IsFalse(_manager.LockPlay);
+        Assert.IsFalse(_manager.IsPlayingActionSequence(EActionSequenceEvent.DayAny_UsePulley));
+    }
+
+    [Test]
+    public void StoppedSequenceReleasesMovementLock()
+    {
+        Assert.IsTrue(_manager.TryPlayActionSequence(SequenceEvent));
+        Assert.IsTrue(_manager.LockPlay);
+
+        _sequence.Stop();
+        _manager.OnActionSequenceStopped(_sequence);
+
+        Assert.IsFalse(_manager.LockPlay);
+        Assert.IsFalse(_manager.IsPlayingActionSequence(_sequence));
+    }
+
+    [Test]
+    public void PulleyPrefabHasLockingRoutineAndHandle()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Prefabs/Gameplay/World/Pulley/Pulley.prefab");
+        Assert.IsNotNull(prefab);
+        var actor = prefab.GetComponent<_Scripts.Gameplay.General.Morgue.PulleyActor>();
+        var sequence = prefab.GetComponent<RoutineActionSequence>();
+        Assert.IsNotNull(actor);
+        Assert.IsNotNull(sequence);
+        Assert.AreSame(sequence, GetField(actor, "_pulleySequence"));
+        Assert.IsNotNull(GetField(actor, "_handleTransfrom"));
+        Assert.IsNotNull(sequence.RuntimeId);
+        Assert.AreEqual(EActionSequenceEvent.DayAny_UsePulley, sequence.ActionSequenceSettings.ActionSequenceEvent);
+        Assert.IsTrue(sequence.ActionSequenceSettings.LockPlay);
+        Assert.IsFalse(sequence.ActionSequenceSettings.IsCritical);
 
         _sequence.FailPlay = false;
         Assert.IsTrue(_manager.TryPlayActionSequence(SequenceEvent));
@@ -396,6 +453,11 @@ public class ActionSequenceManagerTests
     private static void SetField(object target, string name, object value)
     {
         target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+    }
+
+    private static object GetField(object target, string name)
+    {
+        return target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
     }
 
     private class TestSequence : IActionSequence

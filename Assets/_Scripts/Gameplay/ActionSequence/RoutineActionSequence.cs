@@ -16,6 +16,9 @@ namespace _Scripts.Gameplay.ActionSequence
         public RuntimeID RuntimeId => _runtimeId;
 
         private Coroutine _routinePlaying;
+        private Coroutine _sequenceRoutine;
+
+        public event System.Action Stopped;
 
         void OnEnable()
         {
@@ -68,8 +71,10 @@ namespace _Scripts.Gameplay.ActionSequence
             OnStarted();
 
             IEnumerator freshEnumerator = routine();
-            yield return StartCoroutine(freshEnumerator);
+            _sequenceRoutine = StartCoroutine(freshEnumerator);
+            yield return _sequenceRoutine;
 
+            _sequenceRoutine = null;
             OnCompleted();
         }
 
@@ -85,7 +90,14 @@ namespace _Scripts.Gameplay.ActionSequence
             if (_routinePlaying != null)
             {
                 StopCoroutine(_routinePlaying);
+                if (_sequenceRoutine != null)
+                {
+                    StopCoroutine(_sequenceRoutine);
+                    _sequenceRoutine = null;
+                }
                 _routinePlaying = null;
+                ActionSequenceManager.Instance?.OnActionSequenceStopped(this);
+                Stopped?.Invoke();
                 return true;
             }
             return false;

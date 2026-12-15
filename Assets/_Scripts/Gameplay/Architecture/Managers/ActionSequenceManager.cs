@@ -46,6 +46,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_ChooseDeadline_Intro,
         DayAny_ChooseDeadline_ShowChoices,
         DayAny_ChooseDeadline_Summary,
+
+        DayAny_UsePulley = 10100,
     }
 
     public enum EActionSequencePauseReason : uint
@@ -279,16 +281,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 Debug.LogError("Duplicate attempt to Register " + (actionSeq as MonoBehaviour).name);
             }
         }
-        public void TryAssignEventRoutine(EActionSequenceEvent seqEvent, System.Func<IEnumerator> routineFunc)
+        public bool TryAssignEventRoutine(EActionSequenceEvent seqEvent, System.Func<IEnumerator> routineFunc)
         {
             if (_routineActionSequences.ContainsKey(seqEvent) == false)
             {
                 _routineActionSequences.Add(seqEvent, routineFunc);
+                return true;
             }
-            else
-            {
-                Debug.LogError("Duplicate attempt to Register routine" + (routineFunc).Target);
-            }
+
+            Debug.LogError("Duplicate attempt to Register routine" + (routineFunc).Target);
+            return false;
         }
         public System.Func<IEnumerator> TryGetRoutine(EActionSequenceEvent actionSequenceEvent)
         {
@@ -298,6 +300,15 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return null;
             }
             return routine;
+        }
+
+        public void UnassignEventRoutine(EActionSequenceEvent seqEvent, System.Func<IEnumerator> routineFunc)
+        {
+            if (_routineActionSequences.TryGetValue(seqEvent, out var registeredRoutine) &&
+                registeredRoutine == routineFunc)
+            {
+                _routineActionSequences.Remove(seqEvent);
+            }
         }
 
         public void TryUnregisterActionSequence(IActionSequence actionSeq)
@@ -416,8 +427,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
                         GameStateManager.Instance.OnPlayCriticalActionSequence();
                     }
-                    _previousAnyActionSequence = actionSeqEvent;
 
+                    _previousAnyActionSequence = actionSeqEvent;
                     _actionSequenceEventCounter = 0;
 
                     _currentMajorActionSequences.Add(actionSeq);
@@ -502,6 +513,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 OperationManager.Instance.OperatingTable.TableInRoom = true;
             }
+        }
+
+        public void OnActionSequenceStopped(IActionSequence actionSeq)
+        {
+            _currentMajorActionSequences.Remove(actionSeq);
         }
 
         public bool CanPlayPostActionSequence(EActionSequenceEvent actionSequenceEvent)

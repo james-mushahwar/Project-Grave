@@ -1,11 +1,10 @@
-﻿using _Scripts.Gameplay.Animate.Player;
+﻿using _Scripts.Gameplay.ActionSequence;
+using _Scripts.Gameplay.Animate.Player;
 using _Scripts.Gameplay.Animate.Rig;
 using _Scripts.Gameplay.Architecture.Managers;
 using _Scripts.Gameplay.Player.Controller;
 using _Scripts.Org;
 using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace _Scripts.Gameplay.General.Morgue{
@@ -17,6 +16,8 @@ namespace _Scripts.Gameplay.General.Morgue{
         [Header("Interaction blocks")]
         [SerializeField]
         private OperatingTable _operatingTable;
+        [SerializeField]
+        private RoutineActionSequence _pulleySequence;
         #endregion
 
         #region Animations
@@ -27,6 +28,39 @@ namespace _Scripts.Gameplay.General.Morgue{
         [SerializeField]
         private Transform _handleTransfrom;
         #endregion
+
+        private PlayerCharacterAnimator _activeAnimator;
+        private bool _sequenceConfigured;
+
+        private void OnEnable()
+        {
+            if (_pulleySequence == null ||
+                _pulleySequence.ActionSequenceSettings == null ||
+                _pulleySequence.ActionSequenceSettings.ActionSequenceEvent != EActionSequenceEvent.DayAny_UsePulley ||
+                !_pulleySequence.ActionSequenceSettings.LockPlay ||
+                _pulleySequence.ActionSequenceSettings.IsCritical)
+            {
+                Debug.LogError("Pulley requires a non-critical, locking pulley action sequence.", this);
+                return;
+            }
+
+            if (ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_UsePulley, OnInteractRoutine))
+            {
+                _pulleySequence.Stopped += OnPulleySequenceStopped;
+                _sequenceConfigured = true;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_sequenceConfigured)
+            {
+                _pulleySequence.Stop();
+                _pulleySequence.Stopped -= OnPulleySequenceStopped;
+                ActionSequenceManager.Instance?.UnassignEventRoutine(EActionSequenceEvent.DayAny_UsePulley, OnInteractRoutine);
+                _sequenceConfigured = false;
+            }
+        }
 
         public void OnDeselected()
         {
@@ -40,7 +74,7 @@ namespace _Scripts.Gameplay.General.Morgue{
 
         public bool IsInteractable(IInteractor interactor = null)
         {
-            if (_pulleyAnimation.isPlaying)
+            if (!_sequenceConfigured || _pulleySequence.IsPlaying() || _pulleyAnimation == null || _pulleyAnimation.isPlaying)
             {
                 return false;
             }
@@ -86,76 +120,89 @@ namespace _Scripts.Gameplay.General.Morgue{
         {
             if (IsInteractable() == false) return false;
 
-            // Start the asynchronous wait routine on the MonoBehaviour
-            StartCoroutine(OnInteractRoutine(interactor));
-            return true;
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+            if (pc == null || pc.PlayerCharacterAnimator == null || _handleTransfrom == null ||
+                pc.PlayerCharacterAnimator.GetRigTargetTransform(ERigBehaviourType.Player_PulleyHandle) == null)
+            {
+                Debug.LogError("Cannot use pulley: the player, pulley rig target, or handle is missing.", this);
+                return false;
+            }
+
+            return ActionSequenceManager.Instance.TryPlayActionSequence(_pulleySequence.ActionSequenceSettings.ActionSequenceEvent);
         }
 
-        // Assuming your interactor interface allows Coroutines, or you trigger this via Monobehaviour
-        public IEnumerator OnInteractRoutine(IInteractor interactor = null)
+        private IEnumerator OnInteractRoutine()
         {
-            if (IsInteractable() == false)
-            {
-                yield break; // Exit early if we cannot interact
-            }
-
-            // 1. Get a reference to your player's RigBehaviour component
-            // (Adjust how you reference your player/rig script based on your project architecture)
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
-            if (pc == null)
-            {
-                yield return null;
-            }
-
-            PlayerCharacterAnimator pcAnimator = pc.PlayerCharacterAnimator;
+            pc.ClearInput();
+            PlayerCharacterAnimator pcAnimator = _activeAnimator = pc.PlayerCharacterAnimator;
             pcAnimator.SetRigTargetTransform(ERigBehaviourType.Player_PulleyHandle, _handleTransfrom);
 
             bool rigBlendFinished = false;
 
-            // 2. Trigger the rig move, passing a lambda function that toggles our flag when finished
-            pcAnimator.TriggerRigTransition(ERigBehaviourType.Player_PulleyHandle, onComplete: () =>
+            if (!pcAnimator.TriggerRigTransition(ERigBehaviourType.Player_PulleyHandle, onComplete: () =>
             {
                 rigBlendFinished = true;
-            }, 1.0f, 2.5f);
+            }, 1.0f, 2.5f))
+            {
+                DetachRigTarget();
+                _activeAnimator = null;
+                yield break;
+            }
 
-            // 3. Pause this function execution frame-by-frame until the rig signals completion
             yield return new WaitUntil(() => rigBlendFinished);
 
-            // 2. Play the pulley animation
             float animationDuration = 0f;
             if (_pulleyAnimation != null)
             {
                 _pulleyAnimation.Play();
-                // Capture the clip duration dynamically so you don't hardcode time
                 if (_pulleyAnimation.clip != null)
                 {
                     animationDuration = _pulleyAnimation.clip.length;
                 }
             }
 
-            // 3. Trigger your game state command
             MorgueManager.Instance.SpawnBodySequenceCommand(false, true);
 
-            // 4. Wait for the duration of the pulley animation to finish playing
             if (animationDuration > 0f)
             {
                 yield return new WaitForSeconds(animationDuration);
             }
 
-            // 5. Blend the rig weight back DOWN to 0.0
-            if (pcAnimator != null)
+            rigBlendFinished = false;
+            if (pcAnimator != null && pcAnimator.TriggerRigTransition(ERigBehaviourType.Player_PulleyHandle,
+                    () => rigBlendFinished = true, 0.0f, 1.0f))
             {
-                // Resets the active rig back to zero weight smoothly
-                pcAnimator.TriggerRigTransition(ERigBehaviourType.Player_PulleyHandle, null, 0.0f, 1.0f);
+                DetachRigTarget();
+                yield return new WaitUntil(() => rigBlendFinished);
             }
-
-            Transform ikTargetClean = pcAnimator.GetRigTargetTransform(ERigBehaviourType.Player_PulleyHandle);
-            if (ikTargetClean != null)
+            else
             {
-                ikTargetClean.SetParent(null); // Return it to the player hierarchy
+                DetachRigTarget();
+            }
+            _activeAnimator = null;
+        }
+
+        private void OnPulleySequenceStopped()
+        {
+            if (_activeAnimator != null)
+            {
+                DetachRigTarget();
+                _activeAnimator.TriggerRigTransition(ERigBehaviourType.Player_PulleyHandle, null, 0.0f, 1.0f);
+                _activeAnimator = null;
             }
         }
 
+        private void DetachRigTarget()
+        {
+            Transform target = _activeAnimator != null
+                ? _activeAnimator.GetRigTargetTransform(ERigBehaviourType.Player_PulleyHandle)
+                : null;
+            if (target != null)
+            {
+                target.SetParent(null);
+            }
+        }
     }
 
 }
