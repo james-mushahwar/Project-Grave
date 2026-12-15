@@ -74,7 +74,6 @@ namespace _Scripts._Game.Sequencer.Dialogue{
                 return false;
             }
 
-            _taskRef.Finished += Finished;
             return true;
         }
 

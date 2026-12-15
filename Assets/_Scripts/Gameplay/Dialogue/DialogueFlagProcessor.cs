@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Generic;
+using System.Text;
 using _Scripts.Gameplay.Architecture.Managers;
 using UnityEngine;
 
@@ -8,40 +9,73 @@ namespace _Scripts.Gameplay.Dialogue
     public static class DialogueFlagProcessor
     {
         #region Deadline
-        public const string DaysRemaining = "/DAYS_REMAINING";
-        public const string TargetTimeBanked = "/TARGET_TIME_BANKED";
+        private const string _daysRemaining = "DAYS_REMAINING";
+        private const string _targetTimeBanked = "TARGET_TIME_BANKED";
+        private const string _deadlineTitle = "DEADLINE_TITLE";
+        private const string _showDeadlineReward = "DEADLINE_REWARD_SHOW";
         #endregion
         #region Receptionist
+        private const string _receptionistDeadlineSummary = "RECEPTIONIST_DEADLINE_SUMMARY";
         #endregion
 
+        private static char _flagPrefix = '/';
+        private static List<string> _receptionistSummaryLines = new List<string>()
+        {
+            "I see, your fate looks clear to me...",
+            "Interesting... a twist not to be missed",
+            "A toil for certain, draw back the curtain!"
+        };
+        
         public static string Process(string text)
         {
-            if (string.IsNullOrEmpty(text) || text.IndexOf('/') < 0)
+            if (string.IsNullOrEmpty(text) || text.IndexOf(_flagPrefix) < 0)
             {
                 return text;
             }
 
             var sb = new StringBuilder(text);
-            Replace(sb, DaysRemaining);
-            Replace(sb, TargetTimeBanked);
+            Replace(sb, _daysRemaining);
+            Replace(sb, _targetTimeBanked);
+            Replace(sb, _deadlineTitle);
+            Replace(sb, _showDeadlineReward);
+            Replace(sb, _receptionistDeadlineSummary);
             return sb.ToString();
         }
 
         private static void Replace(StringBuilder sb, string flag)
         {
-            string current = sb.ToString();
-            if (current.IndexOf(flag, System.StringComparison.Ordinal) < 0)
+            string value = null;
+            bool resolved = false;
+            for (int i = 0; i < sb.Length; i++)
             {
-                return;
-            }
+                if (sb[i] != _flagPrefix || flag.Length > sb.Length - i - 1)
+                {
+                    continue;
+                }
 
-            if (TryGetValue(flag, out string value))
-            {
-                sb.Replace(flag, value);
-            }
-            else
-            {
-                Debug.LogWarning("Dialogue flag could not be resolved: " + flag);
+                int j = 0;
+                while (j < flag.Length && sb[i + j + 1] == flag[j])
+                {
+                    j++;
+                }
+                if (j != flag.Length)
+                {
+                    continue;
+                }
+
+                if (!resolved)
+                {
+                    if (!TryGetValue(flag, out value))
+                    {
+                        Debug.LogWarning("Dialogue flag could not be resolved: " + _flagPrefix + flag);
+                        return;
+                    }
+                    resolved = true;
+                }
+
+                sb.Remove(i, flag.Length + 1);
+                sb.Insert(i, value);
+                i += value.Length - 1;
             }
         }
 
@@ -50,19 +84,43 @@ namespace _Scripts.Gameplay.Dialogue
             value = null;
             switch (flag)
             {
-                case DaysRemaining:
+                case _daysRemaining:
                     if (ContractsManager.Instance == null)
                     {
                         return false;
                     }
                     value = ContractsManager.Instance.DaysRemainingToDeadline.ToString();
                     return true;
-                case TargetTimeBanked:
+                case _targetTimeBanked:
                     if (ContractsManager.Instance == null)
                     {
                         return false;
                     }
                     value = ContractsManager.Instance.TargetDeadlineTimeCurrency.ToString();
+                    return true;
+                case _deadlineTitle:
+                    if (ContractsManager.Instance == null)
+                    {
+                        return false;
+                    }
+                    value = ContractsManager.Instance.ActiveDeadlineContract?.DeadlineTitle ?? "";
+                    return true;
+                case _receptionistDeadlineSummary:
+
+                    if (ContractsManager.Instance == null)
+                    {
+                        return false;
+                    }
+                    int index = Random.Range(0, _receptionistSummaryLines.Count);
+                    value = _receptionistSummaryLines[index];
+                    return true;
+                case _showDeadlineReward:
+                    if (ContractsManager.Instance == null)
+                    {
+                        return false;
+                    }
+                    value = "";
+                    ContractsManager.Instance.ShowDeadlineReward(true);
                     return true;
             }
             return false;

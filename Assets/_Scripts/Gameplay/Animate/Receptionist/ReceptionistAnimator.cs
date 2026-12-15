@@ -85,6 +85,7 @@ namespace _Scripts.Gameplay.Animate.Receptionist {
                 CurrentAnimator.SetBool(_param_Talking_Hash, false);
             }
 
+
             return true;
         }
     }

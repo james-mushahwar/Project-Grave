@@ -170,6 +170,9 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         [SerializeField]
         private ScriptableContractsCollection _contractCollection;
 
+        [SerializeField]
+        private GameObject _deadlineRewardObject;
+
         private int _maxReserveContracts = 5;
         private int _maxSelectableContracts = 3; // e.g. only 3 pages at any given time to show up to 3 contracts maximum
         public int MaxSelectableContracts
@@ -425,6 +428,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 }
             }
 
+            _deadlineRewardObject = GameObject.FindGameObjectWithTag("Deadline_Reward");
+            if (_deadlineRewardObject != null)
+            {
+                _deadlineRewardObject.SetActive(false);
+            }
+
             _contractBook = FindAnyObjectByType<ContractBook>();
             if (_contractBook)
             {
@@ -602,6 +611,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 pc.TogglePlayerCharacterHolder(true);
             }
+
+            ShowDeadlineReward(false);
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
 
@@ -1002,6 +1013,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 RefreshContracts();
             }
         }
+
+#region DeadlineReward
+        public void ShowDeadlineReward(bool show)
+        {
+            if (_deadlineRewardObject != null)
+            {
+                _deadlineRewardObject.SetActive(show);
+            }
+        }
+#endregion
     }
     
 }

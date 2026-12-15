@@ -251,6 +251,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 task?.Stop();
                 _waitingForInputCount = 0;
                 _dialogueTasks[dialogueType] = null;
+                _dialogueTaskSequences.Remove(dialogueType);
 
                 if (_textGameObjectDictionary.TryGetValue(dialogueType, out GameObject dialogueObject) && dialogueObject != null)
                 {
@@ -292,6 +293,16 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
 
             BaseWriterEffect writerEffect = _writerEffects[0]; // for now get first writer effect
+
+            if (_dialogueTaskSequences.TryGetValue(dialogueType, out TextSequenceable previousSequence) &&
+                previousSequence != null && previousSequence != sequence &&
+                previousSequence.IsStarted() && !previousSequence.IsComplete())
+            {
+                if (SequencerManager.Instance == null || !SequencerManager.Instance.StopDialogueSequence(previousSequence))
+                {
+                    previousSequence.Stop();
+                }
+            }
 
             // check if dictionary already has coroutine running
             if (IsTextTaskRunning(dialogueType))
@@ -382,8 +393,26 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     StopActiveDialogue();
                 }
 
+                if (ts.IsStarted())
+                {
+                    Debug.LogWarning("Cannot start dialogue: the sequence is already playing on " + ts.name, ts);
+                    return false;
+                }
+
+                SequencerManager sequencer = SequencerManager.Instance;
+                if (sequencer == null)
+                {
+                    Debug.LogError("Cannot start dialogue: no sequencer manager is available.", this);
+                    return false;
+                }
+                if (!sequencer.TryRegisterSequence(ts, new SequenceSettings()))
+                {
+                    Debug.LogWarning("Cannot start dialogue: the sequence is already registered on " + ts.name, ts);
+                    return false;
+                }
                 if (!ts.StartTask())
                 {
+                    sequencer.TryUnregisterSequence(ts, null);
                     return false;
                 }
                 _dialoguePlayedDictionary[dialogueEvent] = true;

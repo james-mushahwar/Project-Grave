@@ -38,6 +38,7 @@ TagManager:
   - RigTarget_Contract3
   - Room_Contract3
   - UI_Continue
+  - Deadline_Reward
   layers:
   - Default
   - TransparentFX

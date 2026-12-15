@@ -49,6 +49,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         //Gestures
         Point_1 = 10,
+
+        ShowDeadlineReward = 100,
     }
 
     public enum EJitteryType : int
@@ -269,6 +271,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
             return chosenJitterType;
         }
+
         #endregion
     }
 
