@@ -1125,6 +1125,27 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
+        
+        public IEnumerator EndOfWorkingDay_DeadlineBalanceCheck()
+        {
+            HourglassManager hourglassManager = HourglassManager.Instance;
+            if (!hourglassManager.IsLastDayOfDeadline)
+            {
+                return;
+            }
+
+            EDialogueEvent dialogueEvent = hourglassManager.MetDeadlineQuota()
+                    ? EDialogueEvent.DayAny_Quota_DeadlineMet_Speech
+                    : EDialogueEvent.DayAny_Quota_DeadlineFailed_Speech;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            hourglassManager.ResetDeadline();
+            
+        }
         #endregion
     }
 }

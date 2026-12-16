@@ -357,22 +357,17 @@ namespace _Scripts.Gameplay.ActionSequence {
 
         public void DayAny_EndOfWorkingDay_DeadlineBalanceCheck_Event()
         {
-            HourglassManager hourglassManager = HourglassManager.Instance;
-            if (!hourglassManager.IsLastDayOfDeadline)
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
             {
+                Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
                 return;
             }
 
-            EDialogueEvent dialogueEvent = hourglassManager.MetDeadlineQuota()
-                ? EDialogueEvent.DayAny_Quota_DeadlineMet_Speech
-                : EDialogueEvent.DayAny_Quota_DeadlineFailed_Speech;
-
-            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_DeadlineQuota))
             {
-                Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
+                Debug.LogError("Cannot start the banking sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
             }
-
-            hourglassManager.ResetDeadline();
         }
 
         public void Player_Drowsy_Event()

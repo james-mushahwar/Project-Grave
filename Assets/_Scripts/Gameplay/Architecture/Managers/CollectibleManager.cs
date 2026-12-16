@@ -6,6 +6,12 @@ using UnityEngine;
 
 namespace _Scripts.Gameplay.Architecture.Managers {
     
+    public enum ECollectibleItem : UInt16
+    {
+        None = 0,
+        TrapDoorKey,
+    }
+
     public class CollectibleManager : GameManager<CollectibleManager>, IManager
     {
         private List<bool> _upgradesUnlocked;
@@ -23,6 +29,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         private List<UpgradeStorage> _upgradeStorages = new List<UpgradeStorage>();
 
+        private Dictionary<ECollectibleItem, bool> _unlockedItems = new Dictionary<ECollectibleItem, bool>();
+
         public int Currency
         {
             get { return _timeCurrency; }
@@ -39,6 +47,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         public virtual void ManagedPreInGameLoad()
         {
+            _unlockedItems.Add(ECollectibleItem.TrapDoorKey, false);
+
             _upgradesUnlocked = new List<bool>(_upgrades.Count);
             _upgradesSpawned = new List<BaseCollectible>(_upgrades.Count); 
             _upgradeGOs = new List<BaseCollectible>(_upgrades.Count);
@@ -77,6 +87,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
         }
 
+#region Upgrade
         public bool CanObtainUpgrade(BaseCollectible collectible)
         {
             if (collectible.UpgradeSO == null)
@@ -129,7 +140,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
             return true;
         }
+#endregion
 
+#region Item Unlocks
+        public bool IsItemUnlocked(ECollectibleItem item)
+        {
+            return _unlockedItems[item] == true;
+        }
+#endregion
         public void ReturnCollectibleToPool(BaseCollectible collectible)
         {
             _upgradesSpawned.Remove(collectible);
