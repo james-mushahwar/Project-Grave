@@ -194,7 +194,7 @@ namespace _Scripts.Gameplay.ActionSequence {
         // Scene specific actions and functions -- for cross scene comms.
         public void Player_ExamineSaw_Pickup_Event()
         {
-            PlayerManager.Instance.CurrentPlayerController.Event_ExamineSaw_Pickup();
+            PlayerManager.Instance.CurrentPlayerController.Event_ExamineTool_Pickup();
         }
 
         public void Player_ExamineSaw_Equip_Event(MorgueToolActor tool)
@@ -335,13 +335,14 @@ namespace _Scripts.Gameplay.ActionSequence {
 
             if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_Banking))
             {
-                Debug.LogError("Cannot start the banking sequence on " + name, this);
-                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
+                 Debug.LogError("Cannot start the banking sequence on " + name, this);
+                 ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
             }
         }
 
         public void DayAny_EndOfWorkingDay_DailyBalanceCheck_Event()
         {
+            return; // Skip the rest of the method for now
             if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
             {
                 Debug.LogError("Cannot pause the action sequence for banking on " + name, this);
@@ -351,7 +352,7 @@ namespace _Scripts.Gameplay.ActionSequence {
             if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_DailyQuota))
             {
                 Debug.LogError("Cannot start the banking sequence on " + name, this);
-                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
             }
         }
 
@@ -366,7 +367,7 @@ namespace _Scripts.Gameplay.ActionSequence {
             if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_EndOfWorkingDay_DeadlineQuota))
             {
                 Debug.LogError("Cannot start the banking sequence on " + name, this);
-                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
             }
         }
 

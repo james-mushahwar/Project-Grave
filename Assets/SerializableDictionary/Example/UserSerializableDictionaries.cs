@@ -62,3 +62,7 @@ public class ParticleGroupDictionary : SerializableDictionary<EParticleGroup, Pa
 //Animation
 [Serializable]
 public class RigIKTypeDictionary : SerializableDictionary<ERigBehaviourType, MonoBehaviour> { }
+
+//Collectibles
+[Serializable]
+public class CollectibleItemGODictionary : SerializableDictionary<ECollectibleItem, GameObject> { }

@@ -333,7 +333,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Day0_GoToSleep, PlayerSleep);
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_GoToSleep, PlayerSleep);
 
-            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_DailyQuota, EndOfWorkingDay_DailyBalanceCheck);
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_DeadlineQuota, EndOfWorkingDay_DeadlineBalanceCheck);
 
             if (GameStateManager.Instance.IsPlayingFullGame)
             {
@@ -1129,22 +1129,55 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         public IEnumerator EndOfWorkingDay_DeadlineBalanceCheck()
         {
             HourglassManager hourglassManager = HourglassManager.Instance;
-            if (!hourglassManager.IsLastDayOfDeadline)
-            {
-                return;
-            }
 
-            EDialogueEvent dialogueEvent = hourglassManager.MetDeadlineQuota()
+            bool deadlineQuotaMet = hourglassManager.MetDeadlineQuota();
+
+            if (hourglassManager.IsLastDayOfDeadline || deadlineQuotaMet)
+            {
+                EDialogueEvent dialogueEvent = deadlineQuotaMet
                     ? EDialogueEvent.DayAny_Quota_DeadlineMet_Speech
                     : EDialogueEvent.DayAny_Quota_DeadlineFailed_Speech;
 
-            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+                if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+                {
+                    Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
+                }
+
+                while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+                {       
+                    yield return null;
+                }      
+
+                if (deadlineQuotaMet)
+                {
+                    //give reward
+                    CollectibleManager.Instance.ResolveDeadlineReward(ContractsManager.Instance.ActiveDeadlineContract);
+
+                    //pause for player animating
+                }   
+                else
+                {
+                    // restart deadline - player loses progress
+                }
+                hourglassManager.ResetDeadline();
+            }
+            else
             {
-                Debug.LogError("Cannot start deadline balance check dialogue " + dialogueEvent + " on " + name, this);
+                EDialogueEvent dialogueEvent = EDialogueEvent.DayAny_Quota_DeadlineProgress_Speech;
+
+                if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+                {
+                    Debug.LogError("Cannot start deadline progress dialogue " + dialogueEvent + " on " + name, this);
+                }
+
+                while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+                {
+                    yield return null;
+                }
             }
 
-            hourglassManager.ResetDeadline();
-            
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+
         }
         #endregion
     }

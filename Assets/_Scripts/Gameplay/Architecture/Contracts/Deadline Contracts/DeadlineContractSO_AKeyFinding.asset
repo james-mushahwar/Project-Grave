@@ -16,3 +16,4 @@ MonoBehaviour:
   _deadlineDays: 3
   _targetTimeBanked: 10
   _contractPicture: {fileID: 2800000, guid: c3bc8045ccf4123478b5a6b5176bff7d, type: 3}
+  _deadlineReward: 1

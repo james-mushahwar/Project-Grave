@@ -41,6 +41,7 @@ namespace _Scripts._Game.Dialogue{
         DayAny_Quota_DayMissed_Speech,
         DayAny_Quota_DeadlineMet_Speech,
         DayAny_Quota_DeadlineFailed_Speech,
+        DayAny_Quota_DeadlineProgress_Speech,
 
         DayAny_ChooseDeadline_Intro = 11000,
         DayAny_ChooseDeadline_ShowChoices,

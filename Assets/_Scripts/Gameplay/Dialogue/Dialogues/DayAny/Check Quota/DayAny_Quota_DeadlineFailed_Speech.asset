@@ -25,12 +25,13 @@ MonoBehaviour:
     _startOfPhraseWait: 0.25
     _endOfPhraseWait: 1
     _closeTextBox: 0
+    _requireInputToFinish: 0
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: Your debt is unpaid, and your hope is dismissed.
+  - _text: If only you knew what true toil felt like, then you'd maybe be free
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -40,12 +41,13 @@ MonoBehaviour:
     _startOfPhraseWait: 0.1
     _endOfPhraseWait: 1
     _closeTextBox: 0
+    _requireInputToFinish: 0
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: So back to the start, my friend. Face your deadline once again!
+  - _text: There is no hope for you, so try not to resist.
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -55,6 +57,7 @@ MonoBehaviour:
     _startOfPhraseWait: 0.1
     _endOfPhraseWait: 1.5
     _closeTextBox: 1
+    _requireInputToFinish: 0
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 0

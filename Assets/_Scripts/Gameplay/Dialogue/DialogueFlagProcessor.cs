@@ -13,6 +13,9 @@ namespace _Scripts.Gameplay.Dialogue
         private const string _targetTimeBanked = "TARGET_TIME_BANKED";
         private const string _deadlineTitle = "DEADLINE_TITLE";
         private const string _showDeadlineReward = "DEADLINE_REWARD_SHOW";
+        private const string _hideDeadlineReward = "DEADLINE_REWARD_HIDE";
+        private const string _timeBankedSoFar = "TIME_BANKED";
+        private const string _remainingTimeBanked = "TIME_BANK_DIFFERENCE";
         #endregion
         #region Receptionist
         private const string _receptionistDeadlineSummary = "RECEPTIONIST_DEADLINE_SUMMARY";
@@ -37,7 +40,10 @@ namespace _Scripts.Gameplay.Dialogue
             Replace(sb, _daysRemaining);
             Replace(sb, _targetTimeBanked);
             Replace(sb, _deadlineTitle);
+            Replace(sb, _timeBankedSoFar);
+            Replace(sb, _remainingTimeBanked);
             Replace(sb, _showDeadlineReward);
+            Replace(sb, _hideDeadlineReward);
             Replace(sb, _receptionistDeadlineSummary);
             return sb.ToString();
         }
@@ -91,6 +97,13 @@ namespace _Scripts.Gameplay.Dialogue
                     }
                     value = ContractsManager.Instance.DaysRemainingToDeadline.ToString();
                     return true;
+                case _timeBankedSoFar:
+                    value = CollectibleManager.Instance.BankTimeCurrency.ToString();
+                    return true;
+                case _remainingTimeBanked:
+                    int difference = ContractsManager.Instance.TargetDeadlineTimeCurrency - CollectibleManager.Instance.BankTimeCurrency;
+                    value = difference.ToString();
+                    return true;
                 case _targetTimeBanked:
                     if (ContractsManager.Instance == null)
                     {
@@ -121,6 +134,14 @@ namespace _Scripts.Gameplay.Dialogue
                     }
                     value = "";
                     ContractsManager.Instance.ShowDeadlineReward(true);
+                    return true;
+                case _hideDeadlineReward:
+                    if (ContractsManager.Instance == null)
+                    {
+                        return false;
+                    }
+                    value = "";
+                    ContractsManager.Instance.ShowDeadlineReward(false);
                     return true;
             }
             return false;

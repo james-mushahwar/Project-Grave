@@ -15,7 +15,7 @@ MonoBehaviour:
   _dialogueType: 0
   _dialogueEvent: 10005
   _phrases:
-  - _text: The deadline has passed, and the quota was met!
+  - _text: The deadline has passed, /DEADLINE_TITLE had its quota met!
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -25,12 +25,14 @@ MonoBehaviour:
     _startOfPhraseWait: 0.25
     _endOfPhraseWait: 1
     _closeTextBox: 0
+    _requireInputToFinish: 0
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: You live to toil until the next deadline... while the rest have wept!
+  - _text: 'A promise is a promise, here.../DEADLINE_REWARD_SHOW Enjoy what you can
+      with this /DEADLINE_REWARD '
     _receiveInput: 0
     _isSkipable: 0
     _isAuto: 1
@@ -40,6 +42,7 @@ MonoBehaviour:
     _startOfPhraseWait: 0.1
     _endOfPhraseWait: 1.5
     _closeTextBox: 1
+    _requireInputToFinish: 1
     _playAnimAtEnd: 0
     _characterAnimation:
       _character: 0

@@ -1156,7 +1156,7 @@ namespace _Scripts.Gameplay.Animate.Player{
         {
         }
 
-        public void PlayExamineSawAnimation()
+        public void PlayExamineToolAnimation()
         {
             CurrentAnimator.CrossFade(_state_ExamineSaw_Hash, 0.1f);
             //CurrentAnimator.SetBool(_param_holdingSaw_Hash, true);

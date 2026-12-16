@@ -15,6 +15,7 @@ using _Scripts.Gameplay.Audio;
 [CustomPropertyDrawer(typeof(AudioCueDictionary))]
 [CustomPropertyDrawer(typeof(ParticleGroupDictionary))]
 [CustomPropertyDrawer(typeof(RigIKTypeDictionary))]
+[CustomPropertyDrawer(typeof(CollectibleItemGODictionary))]
 public class AnySerializableDictionaryPropertyDrawer : SerializableDictionaryPropertyDrawer {}
 
 [CustomPropertyDrawer(typeof(ColorArrayStorage))]

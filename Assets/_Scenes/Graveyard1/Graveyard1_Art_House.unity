@@ -276,7 +276,7 @@ MonoBehaviour:
     _lockPlay: 1
     _actionSequenceType: 0
     _actionSequencePriority: 0
-    _actionSequenceEvent: 10005
+    _actionSequenceEvent: 10006
     _playerSnapTarget: {fileID: 0}
   _runtimeId: {fileID: 32871179}
 --- !u!1 &76989788
@@ -3891,7 +3891,7 @@ MonoBehaviour:
         - m_Target: {fileID: 614762581}
           m_TargetAssemblyTypeName: _Scripts.Gameplay.ActionSequence.TimelineActionSequence,
             Assembly-CSharp
-          m_MethodName: DayAny_EndOfWorkingDay_DailyBalanceCheck_Event
+          m_MethodName: DayAny_EndOfWorkingDay_DeadlineBalanceCheck_Event
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}

@@ -1396,9 +1396,9 @@ namespace _Scripts.Gameplay.Player.Controller{
             }
         }
 
-        public void Event_ExamineSaw_Pickup()
+        public void Event_ExamineTool_Pickup()
         {
-            PlayerCharacterAnimator.PlayExamineSawAnimation();
+            PlayerCharacterAnimator.PlayExamineToolAnimation();
         }
 
         public void Event_TryEquipTool(MorgueToolActor tool)
@@ -1828,6 +1828,25 @@ namespace _Scripts.Gameplay.Player.Controller{
         {
             VolumeManager.Instance.SetPlayerDrowsy(true);
         }
+
+#region Collectible Item Unlocks
+        public void OnItemUnlocked(ECollectibleItem item)
+        {
+            if (item == ECollectibleItem.TrapDoorKey)
+            {
+                // Handle TrapDoorKey unlock logic here
+                
+                GameObject trapDoorKeyActor = CollectibleManager.Instance.GetItemActor(ECollectibleItem.TrapDoorKey);
+                MorgueToolActor keyTool = trapDoorKeyActor != null ? trapDoorKeyActor.GetComponent<MorgueToolActor>() : null;
+
+                if (keyTool != null)
+                {
+                    Event_TryEquipTool(keyTool);
+                    Event_ExamineTool_Pickup();
+                }
+            }
+        }
+#endregion
     }
 }
 

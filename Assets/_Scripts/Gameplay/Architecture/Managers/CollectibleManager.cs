@@ -1,4 +1,5 @@
-﻿using _Scripts.Gameplay.Collectible;
+﻿using _Scripts.Gameplay.Architecture.Contracts;
+using _Scripts.Gameplay.Collectible;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         private List<UpgradeStorage> _upgradeStorages = new List<UpgradeStorage>();
 
         private Dictionary<ECollectibleItem, bool> _unlockedItems = new Dictionary<ECollectibleItem, bool>();
+        [SerializeField]
+        private CollectibleItemGODictionary _itemGODictionary = new CollectibleItemGODictionary();
 
         public int Currency
         {
@@ -146,6 +149,30 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public bool IsItemUnlocked(ECollectibleItem item)
         {
             return _unlockedItems[item] == true;
+        }
+
+        public bool UnlockItem(ECollectibleItem item)
+        {
+            bool itemUnlocked = _unlockedItems[item] == false;
+            if (itemUnlocked)
+            {
+                _unlockedItems[item] = true;
+
+                //Player reaction
+                PlayerManager.Instance.CurrentPlayerController.OnItemUnlocked(item);
+            }
+
+            return itemUnlocked;
+        }
+
+        public GameObject GetItemActor(ECollectibleItem item)
+        {
+            if (_itemGODictionary.ContainsKey(item))
+            {
+                return _itemGODictionary[item];
+            }
+
+            return null;
         }
 #endregion
         public void ReturnCollectibleToPool(BaseCollectible collectible)
@@ -269,6 +296,27 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
             _upgradeStorages.Add(upgradeStorage);
             RefreshStorageCollectible(upgradeStorage);
+        }
+
+        public void ResolveDeadlineReward(ScriptableDeadlineContract activeDeadlineContract)
+        {
+            if (activeDeadlineContract == null)
+            {
+                return;
+            }
+
+            ECollectibleItem reward = activeDeadlineContract.DeadlineReward;
+
+            bool itemUnlocked = false;
+            if (reward != ECollectibleItem.None)
+            {
+                itemUnlocked = UnlockItem(reward);
+            }
+
+            if (itemUnlocked)
+            {
+                Debug.Log("Deadline reward unlocked: " + reward);
+            }
         }
     }
     
