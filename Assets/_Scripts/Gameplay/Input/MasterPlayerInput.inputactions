@@ -943,15 +943,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Debug_SpawnBody",
-                    "type": "Button",
-                    "id": "0cbab588-df46-4a6b-abec-8f739538203c",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "Inventory",
                     "type": "Button",
                     "id": "871b96d1-0ffd-4c7e-9794-5498efd090fa",
@@ -1009,6 +1000,24 @@
                     "name": "Operating_ActionR",
                     "type": "Button",
                     "id": "c7954634-8646-4f68-86ba-da0321ce0cf1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Debug_1",
+                    "type": "Button",
+                    "id": "0cbab588-df46-4a6b-abec-8f739538203c",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Debug_2",
+                    "type": "Button",
+                    "id": "4aafb613-0d46-475a-aa3e-5251760ab56c",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -1189,28 +1198,6 @@
                     "processors": "ScaleVector2(x=0.05,y=0.05)",
                     "groups": "",
                     "action": "Look",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "e31be20b-7172-421a-8547-9e28b91b6876",
-                    "path": "<Keyboard>/l",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Debug_SpawnBody",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "96fa7917-3b6f-4b06-9930-f1d942d54f90",
-                    "path": "<Gamepad>/rightStickPress",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Debug_SpawnBody",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1695,6 +1682,39 @@
                     "processors": "StickDeadzone",
                     "groups": "",
                     "action": "Operating_Navigate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e31be20b-7172-421a-8547-9e28b91b6876",
+                    "path": "<Keyboard>/1",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Debug_1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "96fa7917-3b6f-4b06-9930-f1d942d54f90",
+                    "path": "<Gamepad>/rightStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Debug_1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d597f05c-047a-47b4-86f7-0592b5e60100",
+                    "path": "<Keyboard>/2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Debug_2",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

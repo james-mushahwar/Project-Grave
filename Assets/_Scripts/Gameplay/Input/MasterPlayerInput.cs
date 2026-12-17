@@ -1029,15 +1029,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Debug_SpawnBody"",
-                    ""type"": ""Button"",
-                    ""id"": ""0cbab588-df46-4a6b-abec-8f739538203c"",
-                    ""expectedControlType"": ""Button"",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
                     ""name"": ""Inventory"",
                     ""type"": ""Button"",
                     ""id"": ""871b96d1-0ffd-4c7e-9794-5498efd090fa"",
@@ -1095,6 +1086,24 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
                     ""name"": ""Operating_ActionR"",
                     ""type"": ""Button"",
                     ""id"": ""c7954634-8646-4f68-86ba-da0321ce0cf1"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Debug_1"",
+                    ""type"": ""Button"",
+                    ""id"": ""0cbab588-df46-4a6b-abec-8f739538203c"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Debug_2"",
+                    ""type"": ""Button"",
+                    ""id"": ""4aafb613-0d46-475a-aa3e-5251760ab56c"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -1275,28 +1284,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
                     ""processors"": ""ScaleVector2(x=0.05,y=0.05)"",
                     ""groups"": """",
                     ""action"": ""Look"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""e31be20b-7172-421a-8547-9e28b91b6876"",
-                    ""path"": ""<Keyboard>/l"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Debug_SpawnBody"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""96fa7917-3b6f-4b06-9930-f1d942d54f90"",
-                    ""path"": ""<Gamepad>/rightStickPress"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Debug_SpawnBody"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1783,6 +1770,39 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
                     ""action"": ""Operating_Navigate"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e31be20b-7172-421a-8547-9e28b91b6876"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Debug_1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""96fa7917-3b6f-4b06-9930-f1d942d54f90"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Debug_1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d597f05c-047a-47b4-86f7-0592b5e60100"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Debug_2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -1819,7 +1839,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         m_Game_Movement = m_Game.FindAction("Movement", throwIfNotFound: true);
         m_Game_Look = m_Game.FindAction("Look", throwIfNotFound: true);
         m_Game_Back = m_Game.FindAction("Back", throwIfNotFound: true);
-        m_Game_Debug_SpawnBody = m_Game.FindAction("Debug_SpawnBody", throwIfNotFound: true);
         m_Game_Inventory = m_Game.FindAction("Inventory", throwIfNotFound: true);
         m_Game_Operating_Cycle = m_Game.FindAction("Operating_Cycle", throwIfNotFound: true);
         m_Game_Operating_Navigate = m_Game.FindAction("Operating_Navigate", throwIfNotFound: true);
@@ -1827,6 +1846,8 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         m_Game_Operating_ScrollHorz = m_Game.FindAction("Operating_ScrollHorz", throwIfNotFound: true);
         m_Game_Operating_ActionL = m_Game.FindAction("Operating_ActionL", throwIfNotFound: true);
         m_Game_Operating_ActionR = m_Game.FindAction("Operating_ActionR", throwIfNotFound: true);
+        m_Game_Debug_1 = m_Game.FindAction("Debug_1", throwIfNotFound: true);
+        m_Game_Debug_2 = m_Game.FindAction("Debug_2", throwIfNotFound: true);
     }
 
     ~@MasterPlayerInput()
@@ -2283,7 +2304,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
     private readonly InputAction m_Game_Movement;
     private readonly InputAction m_Game_Look;
     private readonly InputAction m_Game_Back;
-    private readonly InputAction m_Game_Debug_SpawnBody;
     private readonly InputAction m_Game_Inventory;
     private readonly InputAction m_Game_Operating_Cycle;
     private readonly InputAction m_Game_Operating_Navigate;
@@ -2291,6 +2311,8 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
     private readonly InputAction m_Game_Operating_ScrollHorz;
     private readonly InputAction m_Game_Operating_ActionL;
     private readonly InputAction m_Game_Operating_ActionR;
+    private readonly InputAction m_Game_Debug_1;
+    private readonly InputAction m_Game_Debug_2;
     /// <summary>
     /// Provides access to input actions defined in input action map "Game".
     /// </summary>
@@ -2327,10 +2349,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Back => m_Wrapper.m_Game_Back;
         /// <summary>
-        /// Provides access to the underlying input action "Game/Debug_SpawnBody".
-        /// </summary>
-        public InputAction @Debug_SpawnBody => m_Wrapper.m_Game_Debug_SpawnBody;
-        /// <summary>
         /// Provides access to the underlying input action "Game/Inventory".
         /// </summary>
         public InputAction @Inventory => m_Wrapper.m_Game_Inventory;
@@ -2358,6 +2376,14 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Game/Operating_ActionR".
         /// </summary>
         public InputAction @Operating_ActionR => m_Wrapper.m_Game_Operating_ActionR;
+        /// <summary>
+        /// Provides access to the underlying input action "Game/Debug_1".
+        /// </summary>
+        public InputAction @Debug_1 => m_Wrapper.m_Game_Debug_1;
+        /// <summary>
+        /// Provides access to the underlying input action "Game/Debug_2".
+        /// </summary>
+        public InputAction @Debug_2 => m_Wrapper.m_Game_Debug_2;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -2402,9 +2428,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
             @Back.started += instance.OnBack;
             @Back.performed += instance.OnBack;
             @Back.canceled += instance.OnBack;
-            @Debug_SpawnBody.started += instance.OnDebug_SpawnBody;
-            @Debug_SpawnBody.performed += instance.OnDebug_SpawnBody;
-            @Debug_SpawnBody.canceled += instance.OnDebug_SpawnBody;
             @Inventory.started += instance.OnInventory;
             @Inventory.performed += instance.OnInventory;
             @Inventory.canceled += instance.OnInventory;
@@ -2426,6 +2449,12 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
             @Operating_ActionR.started += instance.OnOperating_ActionR;
             @Operating_ActionR.performed += instance.OnOperating_ActionR;
             @Operating_ActionR.canceled += instance.OnOperating_ActionR;
+            @Debug_1.started += instance.OnDebug_1;
+            @Debug_1.performed += instance.OnDebug_1;
+            @Debug_1.canceled += instance.OnDebug_1;
+            @Debug_2.started += instance.OnDebug_2;
+            @Debug_2.performed += instance.OnDebug_2;
+            @Debug_2.canceled += instance.OnDebug_2;
         }
 
         /// <summary>
@@ -2455,9 +2484,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
             @Back.started -= instance.OnBack;
             @Back.performed -= instance.OnBack;
             @Back.canceled -= instance.OnBack;
-            @Debug_SpawnBody.started -= instance.OnDebug_SpawnBody;
-            @Debug_SpawnBody.performed -= instance.OnDebug_SpawnBody;
-            @Debug_SpawnBody.canceled -= instance.OnDebug_SpawnBody;
             @Inventory.started -= instance.OnInventory;
             @Inventory.performed -= instance.OnInventory;
             @Inventory.canceled -= instance.OnInventory;
@@ -2479,6 +2505,12 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
             @Operating_ActionR.started -= instance.OnOperating_ActionR;
             @Operating_ActionR.performed -= instance.OnOperating_ActionR;
             @Operating_ActionR.canceled -= instance.OnOperating_ActionR;
+            @Debug_1.started -= instance.OnDebug_1;
+            @Debug_1.performed -= instance.OnDebug_1;
+            @Debug_1.canceled -= instance.OnDebug_1;
+            @Debug_2.started -= instance.OnDebug_2;
+            @Debug_2.performed -= instance.OnDebug_2;
+            @Debug_2.canceled -= instance.OnDebug_2;
         }
 
         /// <summary>
@@ -2704,13 +2736,6 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnBack(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Debug_SpawnBody" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnDebug_SpawnBody(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "Inventory" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -2759,5 +2784,19 @@ public partial class @MasterPlayerInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnOperating_ActionR(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Debug_1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDebug_1(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Debug_2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDebug_2(InputAction.CallbackContext context);
     }
 }

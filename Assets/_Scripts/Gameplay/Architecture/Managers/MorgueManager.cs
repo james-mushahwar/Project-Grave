@@ -316,7 +316,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 //InputManager.Instance.MasterPlayerInput.Game.Debug_SpawnBody.started += ctx => Debug_PlayerSleep();
                 //InputManager.Instance.MasterPlayerInput.Game.Debug_SpawnBody.started += ctx => Debug_OpenGate();
                 //InputManager.Instance.MasterPlayerInput.Game.Debug_SpawnBody.started += ctx => InvokeDayNightTransition();
-                InputManager.Instance.MasterPlayerInput.Game.Debug_SpawnBody.started += ctx => Debug_AddCurrency();
+                InputManager.Instance.MasterPlayerInput.Game.Debug_1.started += ctx => Debug_AddCurrency();
+                InputManager.Instance.MasterPlayerInput.Game.Debug_2.started += ctx => Debug_ResolveDeadlineReward();
             }
 
             _morgueTickables = FindObjectsOfType<MonoBehaviour>(true).OfType<IMorgueTickable>().ToList();
@@ -356,6 +357,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             _receptionist.Setup();
         }
 
+#region Debug Functions
         private void Debug_PlayerDrowsy()
         {
             PlayerManager.Instance.CurrentPlayerController.TriggerDrowsy();
@@ -375,7 +377,37 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         {
             CollectibleManager.Instance.AddCurrency(5);
         }
+        bool closed = true;
 
+        public void Debug_OpenGate()
+        {
+
+            /*AudioListener[] listeners = GameObject.FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+
+            Debug.Log($"<color=orange>Found {listeners.Length} Audio Listeners in the scene:</color>");
+
+            foreach (AudioListener listener in listeners)
+            {
+                // Log the name and the path of the GameObject hosting it
+                Debug.Log($"Audio Listener found on GameObject: <b>{listener.name}</b>", listener.gameObject);
+            }*/
+
+            if (closed)
+            {
+                ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Day0_OpenGate);
+            }
+            else
+            {
+                ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Day0_CloseGate);
+            }
+            closed = !closed;
+        }
+
+        private void Debug_ResolveDeadlineReward()
+        {
+            CollectibleManager.Instance.ResolveDeadlineReward(ContractsManager.Instance.ActiveDeadlineContract);
+        }
+#endregion
         public IEnumerator PlayerSleep()
         {
             //disable player effects
@@ -531,32 +563,6 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         public static string GetTimingPhrase(int index)
         {
             return MORGUE_TIMING_PHRASES[index];
-        }
-
-        bool closed = true;
-
-        public void Debug_OpenGate()
-        {
-
-            /*AudioListener[] listeners = GameObject.FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
-
-            Debug.Log($"<color=orange>Found {listeners.Length} Audio Listeners in the scene:</color>");
-
-            foreach (AudioListener listener in listeners)
-            {
-                // Log the name and the path of the GameObject hosting it
-                Debug.Log($"Audio Listener found on GameObject: <b>{listener.name}</b>", listener.gameObject);
-            }*/
-
-            if (closed)
-            {
-                ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Day0_OpenGate);
-            }
-            else
-            {
-                ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Day0_CloseGate);
-            }
-            closed = !closed;
         }
 
         public void SpawnBodySequenceCommand(bool exitAndEnter, bool isContractSubmission)
