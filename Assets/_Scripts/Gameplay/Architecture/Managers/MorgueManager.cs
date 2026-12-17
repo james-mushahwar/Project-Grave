@@ -426,6 +426,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             InvokeDayNightTransition(EDayTimeline.Morning_Start, EDayTimeTransition.Instant);
 
             _dayCount++;
+            ProgressManager.Instance.UpdateChapter();
             HourglassManager.Instance.StartNewDay();
             _workDoneForDay = false;
             // make camera fade to black
@@ -1166,9 +1167,14 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 {
                     PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
-                    yield return pc.PlayerPickupItem(ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward);
+                    StartCoroutine(pc.PlayerPickupItem(ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward));
 
                     Debug.Log("Player received deadline reward: " + ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward);
+
+                    ProgressManager.Instance.OnDeadlineCompleted();
+
+                    ContractsManager.Instance.ShowDeadlineReward(false);
+
                 }   
                 else
                 {
@@ -1190,7 +1196,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     yield return null;
                 }
             }
-
+            
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
 
         }

@@ -90,3 +90,5 @@ MonoBehaviour:
     type: 3}
   _hourglassManagerPrefab: {fileID: 8443205670596207457, guid: a52db75ac51e6004290803efa6ceda79,
     type: 3}
+  _progressManagerPrefab: {fileID: 7138647014763778674, guid: 80123132768a41848189d98375202e25,
+    type: 3}

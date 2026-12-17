@@ -45,6 +45,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         [SerializeField] private SequencerManager _sequencerManagerPrefab;
         [SerializeField] private ContractsManager _contractsManagerPrefab;
         [SerializeField] private HourglassManager _hourglassManagerPrefab;
+        [SerializeField] private ProgressManager _progressManagerPrefab;
 
 
         EGameState _gameState = EGameState.Bootstrap;
@@ -132,6 +133,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             _managers.Add(GameObject.Instantiate(_sequencerManagerPrefab, this.transform));
             _managers.Add(GameObject.Instantiate(_contractsManagerPrefab, this.transform));
             _managers.Add(GameObject.Instantiate(_hourglassManagerPrefab, this.transform));
+            _managers.Add(GameObject.Instantiate(_progressManagerPrefab, this.transform));
         }
 
         void Start()

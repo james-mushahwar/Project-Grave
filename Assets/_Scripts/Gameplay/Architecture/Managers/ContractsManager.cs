@@ -315,9 +315,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return _activeDeadlineContract != null;
             }
         }
-
-        [SerializeField]
-        private int _deadlineChoicesCount = 2;
         private List<ScriptableDeadlineContract> _deadlineChoices = new List<ScriptableDeadlineContract>();
         private bool _isChoosingDeadline;
         private int _savedHighlightedContractIndex;
@@ -351,6 +348,36 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public int TargetDeadlineTimeCurrency
         {
             get { return _targetDeadlineTimeCurrency; }
+        }
+
+        public int DeadlineChoicesCount
+        {
+            get
+            {
+                EChapter currentChapter = ProgressManager.Instance.Chapter;
+                int deadlinesDoneThisChapter = ProgressManager.Instance.DeadlinesCompletedThisChapter;
+
+                if (currentChapter == EChapter.Prologue)
+                {
+                    return Mathf.Max(0, 3 - deadlinesDoneThisChapter);
+                }
+                if (currentChapter == EChapter.Chapter1)
+                {
+                    if (deadlinesDoneThisChapter == 0)
+                    {
+                        return 1;
+                    }
+                    else
+                    {
+                        return 2;
+                    }
+                }
+                if (currentChapter == EChapter.Chapter2)
+                {
+                    return Mathf.Max(0, 3 - deadlinesDoneThisChapter);
+                }
+                return 0;
+            }
         }
 
         private static ERigBehaviourType GetRigTypeForIndex(int index)
@@ -544,11 +571,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 .Where(x => x != null)
                 .OrderBy(x => UnityEngine.Random.value)
                 .ToList();
-            if (Mathf.Min(pool.Count, _deadlineChoicesCount) > _deadlineContractDisplays.Count)
+                
+            if (Mathf.Min(pool.Count, DeadlineChoicesCount) > _deadlineContractDisplays.Count)
             {
                 Debug.LogWarning("Not enough deadline contract displays for all configured choices on " + name, this);
             }
-            for (int i = 0; i < pool.Count && _deadlineChoices.Count < _deadlineChoicesCount && _deadlineChoices.Count < _deadlineContractDisplays.Count; i++)
+            for (int i = 0; i < pool.Count && _deadlineChoices.Count < DeadlineChoicesCount && _deadlineChoices.Count < _deadlineContractDisplays.Count; i++)
             {
                 _deadlineChoices.Add(pool[i]);
             }
