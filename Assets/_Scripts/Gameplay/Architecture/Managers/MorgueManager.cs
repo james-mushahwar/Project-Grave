@@ -1143,6 +1143,12 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         
         public IEnumerator EndOfWorkingDay_DeadlineBalanceCheck()
         {
+            if (!ContractsManager.Instance.IsDeadlineContractActive)
+            {
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+                yield break;
+            }
+
             HourglassManager hourglassManager = HourglassManager.Instance;
 
             bool deadlineQuotaMet = hourglassManager.MetDeadlineQuota();
@@ -1171,6 +1177,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
                     Debug.Log("Player received deadline reward: " + ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward);
 
+                    ContractsManager.Instance.CompleteDeadlineContract();
                     ProgressManager.Instance.OnDeadlineCompleted();
 
                     ContractsManager.Instance.ShowDeadlineReward(false);

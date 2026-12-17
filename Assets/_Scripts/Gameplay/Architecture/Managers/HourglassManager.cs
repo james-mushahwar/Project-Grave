@@ -78,6 +78,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         public IEnumerator EndOfWorkingDayBanking()
         {
+            if (!ContractsManager.Instance.IsDeadlineContractActive)
+            {
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Banking);
+                yield break;
+            }
+
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
             bool anythingToFill = CollectibleManager.Instance.Currency > 0;

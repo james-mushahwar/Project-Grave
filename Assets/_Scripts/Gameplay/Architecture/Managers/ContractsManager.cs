@@ -315,11 +315,13 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return _activeDeadlineContract != null;
             }
         }
+        private List<ScriptableDeadlineContract> _availableDeadlineContracts = new List<ScriptableDeadlineContract>();
         private List<ScriptableDeadlineContract> _deadlineChoices = new List<ScriptableDeadlineContract>();
         private bool _isChoosingDeadline;
         private int _savedHighlightedContractIndex;
 
         public bool IsChoosingDeadline => _isChoosingDeadline;
+        public bool HasAvailableDeadlineContracts => _availableDeadlineContracts.Count > 0;
 
         // number of contract options currently shown in the book (and by the UI markers)
         public int DisplayedContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : _maxSelectableContracts;
@@ -422,6 +424,30 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             _selectableContracts = new List<MorgueContract>();
             _officeContractDisplays = new List<ContractActor>();
             _deadlineContractDisplays = new List<ContractActor>();
+            _availableDeadlineContracts.Clear();
+
+            if (_contractCollection == null)
+            {
+                Debug.LogError("No contract collection assigned on " + name, this);
+            }
+            else
+            {
+                foreach (var contract in _contractCollection.GetDeadlineContracts())
+                {
+                    if (contract == null)
+                    {
+                        Debug.LogWarning("Missing deadline contract in collection on " + name, this);
+                        continue;
+                    }
+
+                    _availableDeadlineContracts.Add(contract);
+                }
+
+                if (_availableDeadlineContracts.Count == 0)
+                {
+                    Debug.LogError("No deadline contracts configured on " + name, this);
+                }
+            }
 
             for (int i = 0; i < _contractDifficulty.Length; i++)
             {
@@ -567,18 +593,13 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return false;
             }
 
-            List<ScriptableDeadlineContract> pool = _contractCollection.GetDeadlineContracts()
-                .Where(x => x != null)
-                .OrderBy(x => UnityEngine.Random.value)
-                .ToList();
-                
-            if (Mathf.Min(pool.Count, DeadlineChoicesCount) > _deadlineContractDisplays.Count)
+            if (Mathf.Min(_availableDeadlineContracts.Count, DeadlineChoicesCount) > _deadlineContractDisplays.Count)
             {
                 Debug.LogWarning("Not enough deadline contract displays for all configured choices on " + name, this);
             }
-            for (int i = 0; i < pool.Count && _deadlineChoices.Count < DeadlineChoicesCount && _deadlineChoices.Count < _deadlineContractDisplays.Count; i++)
+            for (int i = 0; i < _availableDeadlineContracts.Count && _deadlineChoices.Count < DeadlineChoicesCount && _deadlineChoices.Count < _deadlineContractDisplays.Count; i++)
             {
-                _deadlineChoices.Add(pool[i]);
+                _deadlineChoices.Add(_availableDeadlineContracts[i]);
             }
 
             if (_deadlineChoices.Count == 0)
@@ -642,6 +663,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
             ShowDeadlineReward(false);
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
+        }
+
+        public void CompleteDeadlineContract()
+        {
+            if (_activeDeadlineContract == null || !_availableDeadlineContracts.Remove(_activeDeadlineContract))
+            {
+                Debug.LogError("Cannot complete an unavailable deadline contract on " + name, this);
+            }
         }
 
         public void ResetDeadline()

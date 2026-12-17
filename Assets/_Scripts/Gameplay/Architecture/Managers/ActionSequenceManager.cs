@@ -388,6 +388,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 {
                     canPlay = !isTutorialDay && 
                     ContractsManager.Instance.IsDeadlineContractActive == false && 
+                    ContractsManager.Instance.HasAvailableDeadlineContracts &&
                     MorgueManager.Instance.WorkdDoneForDay == false;
                 }
             }
