@@ -538,7 +538,7 @@ namespace _Scripts.Gameplay.Player.Controller{
 
             velocity.y += gravity * Time.deltaTime; // Apply gravity to the velocity
             _characterController.Move(velocity * Time.deltaTime); // Move the character with gravity
-            velocity = _characterController.velocity;
+            velocity.y = _characterController.velocity.y;
         }
 
         public void OnMove(InputAction.CallbackContext context)
