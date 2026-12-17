@@ -298,11 +298,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             RefreshStorageCollectible(upgradeStorage);
         }
 
-        public void ResolveDeadlineReward(ScriptableDeadlineContract activeDeadlineContract)
+        public bool ResolveDeadlineReward(ScriptableDeadlineContract activeDeadlineContract)
         {
             if (activeDeadlineContract == null)
             {
-                return;
+                return false;
             }
 
             ECollectibleItem reward = activeDeadlineContract.DeadlineReward;
@@ -317,7 +317,25 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 Debug.Log("Deadline reward unlocked: " + reward);
             }
+            return itemUnlocked;
         }
+
+        public bool ResolveDeadlineReward(ECollectibleItem reward)
+        {
+            if (reward == ECollectibleItem.None)
+            {
+                return false;
+            }
+
+            bool itemUnlocked = UnlockItem(reward);
+
+            if (itemUnlocked)
+            {
+                Debug.Log("Deadline reward unlocked: " + reward);
+            }
+            return itemUnlocked;
+        }
+
     }
     
 }

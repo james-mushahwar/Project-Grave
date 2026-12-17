@@ -16,6 +16,8 @@ using UnityEngine.Playables;
 using _Scripts.Gameplay.General.Morgue.Storage;
 using _Scripts.Gameplay.Characters.Receptionist;
 using _Scripts._Game.Dialogue;
+using _Scripts.Gameplay.Player.Controller;
+using _Scripts.Gameplay.Animate.Player;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
 
@@ -405,7 +407,13 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         private void Debug_ResolveDeadlineReward()
         {
-            CollectibleManager.Instance.ResolveDeadlineReward(ContractsManager.Instance.ActiveDeadlineContract);
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+            if (pc != null)
+            {
+                //StartCoroutine(pc.PlayerPickupItem(ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward));
+                StartCoroutine(pc.PlayerPickupItem(ECollectibleItem.TrapDoorKey));
+
+            }
         }
 #endregion
         public IEnumerator PlayerSleep()
@@ -1156,10 +1164,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
                 if (deadlineQuotaMet)
                 {
-                    //give reward
-                    CollectibleManager.Instance.ResolveDeadlineReward(ContractsManager.Instance.ActiveDeadlineContract);
+                    PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
 
-                    //pause for player animating
+                    yield return pc.PlayerPickupItem(ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward);
+
+                    Debug.Log("Player received deadline reward: " + ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward);
                 }   
                 else
                 {

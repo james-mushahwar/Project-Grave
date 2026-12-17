@@ -1120,7 +1120,14 @@ namespace _Scripts.Gameplay.Animate.Player{
 
             AnimatorStateInfo baseLayerStateInfo = CurrentAnimator.GetCurrentAnimatorStateInfo(_baseAnimLayer_Index);
 
-            if (baseLayerStateInfo.shortNameHash.Equals(_state_PickupEmptyToSaw_Hash))
+            if (baseLayerStateInfo.shortNameHash.Equals(_state_PickupEmptyToSaw_Hash) ||
+                baseLayerStateInfo.shortNameHash.Equals(_state_ExamineSaw_Hash))
+            {
+                return true;
+            }
+
+            if (CurrentAnimator.IsInTransition(_baseAnimLayer_Index) &&
+                CurrentAnimator.GetNextAnimatorStateInfo(_baseAnimLayer_Index).shortNameHash.Equals(_state_ExamineSaw_Hash))
             {
                 return true;
             }
@@ -1143,7 +1150,8 @@ namespace _Scripts.Gameplay.Animate.Player{
 
             AnimatorStateInfo baseLayerStateInfo = CurrentAnimator.GetCurrentAnimatorStateInfo(_baseAnimLayer_Index);
 
-            if (baseLayerStateInfo.shortNameHash.Equals(_state_PickupEmptyToSaw_Hash))
+            if (baseLayerStateInfo.shortNameHash.Equals(_state_PickupEmptyToSaw_Hash) ||
+                baseLayerStateInfo.shortNameHash.Equals(_state_ExamineSaw_Hash))
             {
                 Debug.Log("Animation is a blocking anim: BLOCK");
                 return true;

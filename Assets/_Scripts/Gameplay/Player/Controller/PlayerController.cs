@@ -545,6 +545,7 @@ namespace _Scripts.Gameplay.Player.Controller{
         {
             if (!CanPlayerCharacterMove() || _playerCharacterAnimator.IsAnimationBlockingMovement())
             {
+                _moveVector = Vector3.zero;
                 return;
             }
 
@@ -1398,6 +1399,9 @@ namespace _Scripts.Gameplay.Player.Controller{
 
         public void Event_ExamineTool_Pickup()
         {
+            _moveVector = Vector3.zero;
+            velocity.x = 0f;
+            velocity.z = 0f;
             PlayerCharacterAnimator.PlayExamineToolAnimation();
         }
 
@@ -1435,6 +1439,28 @@ namespace _Scripts.Gameplay.Player.Controller{
                 EquippedOperatingTool.gameObject.SetActive(false);
             }
             PlayerCharacterAnimator.PlayExamineSawEndAnimation();
+        }
+
+        public IEnumerator PlayerPickupItem(ECollectibleItem collectibleItem)
+        {
+            //give reward
+            bool unlocked = CollectibleManager.Instance.ResolveDeadlineReward(collectibleItem);
+
+            if (unlocked)
+            {
+                //pause for player animating
+                PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+                PlayerCharacterAnimator pca = pc.PlayerCharacterAnimator;
+
+                yield return TaskManager.Instance.WaitForSecondsPool.Get(1.0f);
+                
+                while (pca.IsAnimationBlockingMovement() || pca.IsAnimationBlockingInput())
+                {
+                    yield return null;
+                }
+
+                pc.Event_TryUnequipTool();
+            }
         }
 
         public void BeginOperatingOverview(OperatingTable opTable, BodyPartMorgueActor bodyPart)
