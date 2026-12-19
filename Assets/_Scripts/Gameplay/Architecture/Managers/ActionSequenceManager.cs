@@ -50,7 +50,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_UsePulley = 10100,
 
         //Trap door action sequences
-        DayAny_TrapDoorCharacter_Reveal = 11000,
+        DayAny_TrapDoorCharacter_FirstReveal = 11000,
+        DayAny_TrapDoorCharacter_Reveal,
+        DayAny_TrapDoorCharacter_Hide,
+        DayAny_TrapDoor_Unlock = 11100,
+        DayAny_TrapDoor_Open,
+        DayAny_TrapDoor_Close,
     }
 
     public enum EActionSequencePauseReason : uint
@@ -59,6 +64,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         Dialogue,
         Banking,
         PlayerChoice,
+        PlayerInteraction,
     }
 
     // this is the manager that deals with all the animation timelines and cutscenes that can be triggered

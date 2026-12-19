@@ -34,6 +34,9 @@ namespace _Scripts._Game.Dialogue{
 
 
         DayAny_EndWorkReceptionist_Speech = 102,
+
+        DayAny_TrapDoorCharacter_FirstReveal = 1000,
+
         DayAny_QuotaCheck_0 = 10000,
         DayAny_Quota_Assess_Speech,
         DayAny_Quota_Banking_Speech,
@@ -47,6 +50,7 @@ namespace _Scripts._Game.Dialogue{
         DayAny_ChooseDeadline_ShowChoices,
         DayAny_ChooseDeadline_Summary,
 
+   
         COUNT
     }
 

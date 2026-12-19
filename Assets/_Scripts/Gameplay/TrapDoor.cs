@@ -1,6 +1,7 @@
 using _Scripts.Gameplay.Animate;
 using _Scripts.Gameplay.Architecture.Managers;
 using _Scripts.Org;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -167,9 +168,15 @@ namespace _Scripts.Gameplay
 
         private void Update()
         {
-            bool shouldRattle = IsInteractable();
-            
-            IsRattling = shouldRattle;
+            bool canUpdateAnimationState = ActionSequenceManager.Instance != null && ActionSequenceManager.Instance.HasCriticalActionSequence == false;
+
+            if (canUpdateAnimationState)
+            {
+                //update animation state
+                bool shouldRattle = IsInteractable();
+
+                IsRattling = shouldRattle;
+            }
         }
 
         private bool IsCurrentState(int stateHash)
@@ -193,6 +200,70 @@ namespace _Scripts.Gameplay
             }
 
             CurrentAnimator.SetBool(parameterHash, value);
+        }
+
+        public IEnumerator TryUnlockDoor(bool force)
+        {
+            bool inStateToUnlock = IsCurrentState(_state_ClosedDefault_Hash);
+            if (force || inStateToUnlock)
+            {
+                // Logic to unlock the door
+                SetAnimatorBool(ref _isRattling, _param_Rattle_Hash, false);
+                SetAnimatorBool(ref _isUnlocking, _param_UnlockDoor_Hash, true);
+
+                //unlock ceremony with key
+                while (!IsCurrentState(_state_UnlockDoorCeremony_Hash))
+                {
+                    yield return null;
+                }
+
+                SetAnimatorBool(ref _isUnlocked, _param_Unlocked_Hash, true);
+
+                while (!IsCurrentState(_state_ClosedUnlocked_Hash))
+                {
+                    yield return null;
+                }
+            }
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+
+        }
+        public IEnumerator TryOpenDoor(bool force)
+        {
+            bool inStateToOpen = IsCurrentState(_state_ClosedDefault_Hash) || IsCurrentState(_state_ClosedUnlocked_Hash);
+            if (force || inStateToOpen)
+            {
+                // Logic to open the door
+                SetAnimatorBool(ref _isInteracting, _param_Interact_Hash, true);
+                
+                while (!IsCurrentState(_state_OpenLoop_Hash))
+                {
+                    yield return null;
+                }
+
+                SetAnimatorBool(ref _isInteracting, _param_Interact_Hash, false);
+            }   
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+
+        }
+        public IEnumerator TryCloseDoor(bool force)
+        {
+            bool inStateToClose = IsCurrentState(_state_OpenLoop_Hash) || IsCurrentState(_state_OpenInteract_Hash);
+            if (force || inStateToClose)
+            {
+                // Logic to close the door
+
+                SetAnimatorBool(ref _isEndingInteraction, _param_EndInteract_Hash, true);
+
+                while (!IsCurrentState(_state_ClosedUnlocked_Hash))
+                {
+                    yield return null;
+                }
+
+                SetAnimatorBool(ref _isEndingInteraction, _param_EndInteract_Hash, false);
+            }
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
         }
     }
 }

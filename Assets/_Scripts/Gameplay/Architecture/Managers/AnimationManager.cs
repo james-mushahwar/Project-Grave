@@ -113,6 +113,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         private PlayerCharacterAnimator _playerCharacterAnimator;
         private ReceptionistAnimator _receptionistAnimator;
         private TrapDoorCharacterAnimator _trapDoorCharacterAnimator;
+        private TrapDoor _trapDoor;
         #endregion
 
         #region Stopmotion
@@ -153,6 +154,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             _receptionistAnimator = FindFirstObjectByType<ReceptionistAnimator>();
             _trapDoorCharacterAnimator = FindFirstObjectByType<TrapDoorCharacterAnimator>();
+            _trapDoor = FindFirstObjectByType<TrapDoor>();
 
             JitterPreset noneJitter = new JitterPreset();
             noneJitter.Frame = 1;
@@ -166,6 +168,13 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
 
             Setup();
+
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_TrapDoorCharacter_Reveal, _trapDoorCharacterAnimator.OnReveal_Event);
+
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_TrapDoor_Unlock, () => _trapDoor.TryUnlockDoor(true));
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_TrapDoor_Open, () => _trapDoor.TryOpenDoor(true));
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_TrapDoor_Close, () => _trapDoor.TryCloseDoor(true));
+
         }
 
         public void Setup()

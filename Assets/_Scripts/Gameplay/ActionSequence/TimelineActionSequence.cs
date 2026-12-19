@@ -371,6 +371,65 @@ namespace _Scripts.Gameplay.ActionSequence {
             }
         }
 
+        #region Trap Door Events
+        public void TrapDoor_Unlock_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.PlayerInteraction))
+            {
+                Debug.LogError("Cannot pause the action sequence for trap door reveal on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoor_Unlock))
+            {
+                Debug.LogError("Cannot start the trap door unlock sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+            }
+        }
+        public void TrapDoor_Open_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.PlayerInteraction))
+            {
+                Debug.LogError("Cannot pause the action sequence for trap door open on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoor_Open))
+            {
+                Debug.LogError("Cannot start the trap door open sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+            }
+        }
+        public void TrapDoor_Close_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.PlayerInteraction))
+            {
+                Debug.LogError("Cannot pause the action sequence for trap door close on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoor_Close))
+            {
+                Debug.LogError("Cannot start the trap door close sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+            }
+        }
+        public void TrapDoorCharacter_Reveal_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.PlayerInteraction))
+            {
+                Debug.LogError("Cannot pause the action sequence for trap door character first reveal on " + name, this);
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoorCharacter_Reveal))
+            {
+                Debug.LogError("Cannot start the trap door character reveal sequence on " + name, this);
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+            }
+        }
+        #endregion
+
         public void Player_Drowsy_Event()
         {
             PlayerManager.Instance.CurrentPlayerController.TriggerDrowsy();

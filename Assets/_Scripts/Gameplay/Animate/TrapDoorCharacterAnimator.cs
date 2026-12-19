@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
+using _Scripts._Game.Dialogue;
 using _Scripts.Gameplay;
 using _Scripts.Gameplay.Architecture.Managers;
 using UnityEngine;
@@ -16,6 +18,9 @@ namespace _Scripts.Gameplay.Animate
     {
         [SerializeField] private TrapDoor _trapDoor;
 
+        [SerializeField]
+        private EDialogueEvent _revealDialogueEvent;
+
         private readonly Queue<ETrapDoorInteraction> _queuedInteractions = new Queue<ETrapDoorInteraction>();
 
         public Animator CurrentAnimator { get { return _animator; } }
@@ -27,6 +32,12 @@ namespace _Scripts.Gameplay.Animate
             if (!_trapDoor)
             {
                 Debug.LogWarning("Cannot queue the trapdoor character reveal: no TrapDoor is assigned.", this);
+                return;
+            }
+
+            if (_hasRevealed)
+            {
+                Debug.LogWarning("Cannot queue the trapdoor character reveal: already revealed.", this);
                 return;
             }
 
@@ -65,15 +76,31 @@ namespace _Scripts.Gameplay.Animate
             }
 
             if (!ActionSequenceManager.Instance ||
-                !ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoorCharacter_Reveal))
+                !ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.DayAny_TrapDoorCharacter_FirstReveal))
             {
                 Debug.LogWarning("Cannot play the trapdoor character reveal action sequence.", this);
                 return false;
             }
 
-            _hasRevealed = true;
             return true;
         }
+
+        public IEnumerator OnReveal_Event()
+        {
+            if (_revealDialogueEvent != EDialogueEvent.None)
+            {
+                DialogueManager.Instance.TryPlayDialogue(_revealDialogueEvent);
+
+                while (DialogueManager.Instance.IsPlayingDialogue(_revealDialogueEvent))
+                {       
+                    yield return null;
+                }                  
+            }
+
+            _hasRevealed = true;
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+        }
+        
         private void OnInteractAction()
         {
             
