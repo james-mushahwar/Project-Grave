@@ -1,5 +1,6 @@
 ﻿using _Scripts.Gameplay.Architecture.Contracts;
 using _Scripts.Gameplay.Collectible;
+using _Scripts.Org;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -160,6 +161,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
                 //Player reaction
                 PlayerManager.Instance.CurrentPlayerController.OnItemUnlocked(item);
+
+                if (item == ECollectibleItem.TrapDoorKey)
+                {
+                    AnimationManager.Instance.OnStimulusReceived(EMorgueStimulus.Item_Unlock_TrapDoorKey);
+                }
             }
 
             return itemUnlocked;

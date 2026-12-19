@@ -15,6 +15,7 @@ using DG.Tweening;
 using _Scripts.Gameplay.Settings;
 using static _Scripts.Gameplay.Settings.SO_JitterPresets;
 using _Scripts.Gameplay.General.Morgue;
+using _Scripts.Org;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
 
@@ -111,6 +112,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         #region Animators
         private PlayerCharacterAnimator _playerCharacterAnimator;
         private ReceptionistAnimator _receptionistAnimator;
+        private TrapDoorCharacterAnimator _trapDoorCharacterAnimator;
         #endregion
 
         #region Stopmotion
@@ -150,6 +152,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             }
 
             _receptionistAnimator = FindFirstObjectByType<ReceptionistAnimator>();
+            _trapDoorCharacterAnimator = FindFirstObjectByType<TrapDoorCharacterAnimator>();
 
             JitterPreset noneJitter = new JitterPreset();
             noneJitter.Frame = 1;
@@ -249,6 +252,21 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             if (character == EMorgueCharacter.Receptionist)
             {
                 _receptionistAnimator.TryPlayAnimation(characterAnimType, characterAnimation.Loop);
+            }
+        }
+
+        public void OnStimulusReceived(EMorgueStimulus stimulus, GameObject rootGO = null)
+        {
+            if (!_trapDoorCharacterAnimator)
+            {
+                Debug.LogWarning("Cannot queue the trapdoor character reveal: no TrapDoorCharacterAnimator was found.", this);
+                return;
+            }
+
+            if (stimulus == EMorgueStimulus.Item_Unlock_TrapDoorKey)
+            {
+                _trapDoorCharacterAnimator.QueueReveal();
+                return;
             }
         }
 

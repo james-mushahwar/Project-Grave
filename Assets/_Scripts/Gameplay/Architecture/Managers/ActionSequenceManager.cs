@@ -48,6 +48,9 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_ChooseDeadline_Summary,
 
         DayAny_UsePulley = 10100,
+
+        //Trap door action sequences
+        DayAny_TrapDoorCharacter_Reveal = 11000,
     }
 
     public enum EActionSequencePauseReason : uint

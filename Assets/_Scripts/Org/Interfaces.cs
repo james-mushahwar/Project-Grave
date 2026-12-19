@@ -46,7 +46,10 @@ namespace _Scripts.Org
         Store_HooksComplete,
 
         //DayEvents
-        DayEvent_StartDay,
+        DayEvent_StartDay = 10000,
+
+        //Item unlocks
+        Item_Unlock_TrapDoorKey = 20000,
         COUNT
     }
     public interface IMorgueReactable
