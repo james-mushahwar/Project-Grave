@@ -249,7 +249,80 @@ namespace _Scripts.Gameplay.Player.Controller{
             T carried = _hands.GetStorable<T>();
 
             return carried;
-        }    
+        }
+
+        public T InPossession<T>() where T : class, IStorable
+        {
+            T item = _hands.LHand.GetStorable<T>();
+            if (item != null)
+            {
+                return item;
+            }
+
+            item = _hands.RHand.GetStorable<T>();
+            if (item != null)
+            {
+                return item;
+            }
+
+            for (int i = 0; i < _coatStorages.Count; i++)
+            {
+                item = _coatStorages[i].GetStorable<T>();
+                if (item != null)
+                {
+                    return item;
+                }
+            }
+
+            return null;
+        }
+
+        public bool TryMovePossessedItem(IStorable item, IStorage newStorage)
+        {
+            if (item == null || newStorage == null)
+            {
+                Debug.LogError("Cannot move a possessed item without an item and destination storage.", this);
+                return false;
+            }
+
+            IStorage currentStorage = item.Stored;
+            bool inPossession = currentStorage == _hands.LHand || currentStorage == _hands.RHand;
+
+            for (int i = 0; i < _coatStorages.Count && !inPossession; i++)
+            {
+                inPossession = currentStorage == _coatStorages[i].StorageSlot;
+            }
+
+            if (!inPossession || !currentStorage.TryFind(item))
+            {
+                return false;
+            }
+
+            PlayerManager playerManager = PlayerManager.Instance;
+            if (playerManager == null || playerManager.CurrentPlayerController == null)
+            {
+                Debug.LogError("Cannot move a possessed item without a player controller.", this);
+                return false;
+            }
+
+            if (!newStorage.TryStore(item))
+            {
+                if (item.Stored == null && !currentStorage.TryStore(item))
+                {
+                    Debug.LogError("Failed to return the item to its original storage after a failed transfer.", this);
+                }
+                return false;
+            }
+
+            PlayerController pc = playerManager.CurrentPlayerController;
+            if (pc.PlayerStorage == this && pc.EquippedOperatingTool == item &&
+                item.Stored != _hands.LHand && item.Stored != _hands.RHand)
+            {
+                pc.EquippedOperatingTool = null;
+            }
+
+            return true;
+        }
     }
     
 }
