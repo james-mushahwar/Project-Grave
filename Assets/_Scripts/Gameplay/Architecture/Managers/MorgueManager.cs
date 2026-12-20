@@ -410,8 +410,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
             if (pc != null)
             {
-                //StartCoroutine(pc.PlayerPickupItem(ContractsManager.Instance.ActiveDeadlineContract.DeadlineReward));
-                StartCoroutine(pc.PlayerPickupItem(ECollectibleItem.TrapDoorKey));
+                ECollectibleItem item = CollectibleManager.Instance.IsItemUnlocked(ECollectibleItem.TrapDoorKey)
+                    ? ECollectibleItem.AssistantGift
+                    : ECollectibleItem.TrapDoorKey;
+
+                StartCoroutine(pc.PlayerPickupItem(item));
 
             }
         }

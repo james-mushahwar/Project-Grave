@@ -12,6 +12,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
     {
         None = 0,
         TrapDoorKey,
+        AssistantGift,
     }
 
     public class CollectibleManager : GameManager<CollectibleManager>, IManager
@@ -52,6 +53,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public virtual void ManagedPreInGameLoad()
         {
             _unlockedItems.Add(ECollectibleItem.TrapDoorKey, false);
+            _unlockedItems.Add(ECollectibleItem.AssistantGift, false);
 
             _upgradesUnlocked = new List<bool>(_upgrades.Count);
             _upgradesSpawned = new List<BaseCollectible>(_upgrades.Count); 
