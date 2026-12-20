@@ -1075,7 +1075,7 @@ namespace _Scripts.Gameplay.Player.Controller{
             bool storedOldTool = _playerStorage.TryStore(opTool, EPlayerControllerState.OpenCoat);
 
             //Debug.Log("Stored old tool =  " + (storedOldTool ? "YES" : "NO"));
-            if (storedOldTool)
+            if (storedOldTool && EquippedOperatingTool == opTool)
             {
                 EquippedOperatingTool = null;
             }
@@ -1433,10 +1433,17 @@ namespace _Scripts.Gameplay.Player.Controller{
 
         public void Event_TryUnequipTool()
         {
-            if (EquippedOperatingTool)
+            MorgueToolActor tool = EquippedOperatingTool;
+            if (tool)
             {
-                ReturnOperatingToolToSlot(EquippedOperatingTool);
-                EquippedOperatingTool.gameObject.SetActive(false);
+                if (ReturnOperatingToolToSlot(tool))
+                {
+                    tool.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Debug.LogError("Could not return equipped tool to inventory: " + tool.name, tool);
+                }
             }
             PlayerCharacterAnimator.PlayExamineSawEndAnimation();
         }
@@ -1516,6 +1523,16 @@ namespace _Scripts.Gameplay.Player.Controller{
                 return;
             }
 
+            if (!toolToUse.OnInteract(this))
+            {
+                Debug.LogError("Could not equip tool for operation state: " + toolToUse.name, toolToUse);
+                return;
+            }
+
+            EquippedOperatingTool = toolToUse;
+            toolToUse.gameObject.SetActive(true);
+            toolToUse.SetVisible(true);
+
             _chosenOperationState = OperationManager.Instance.CurrentOperationState;
 
             _bodyPartMorgueActor.StartOperation(_chosenOperationState, this);
@@ -1524,17 +1541,6 @@ namespace _Scripts.Gameplay.Player.Controller{
 
             AudioManager.Instance.TransitionToSnapshot(EAudioSnapshot.Operation_Calm, 0.5f);
             //_bodyPartMorgueActor.OperationState.BeginOperationState();
-
-            if (toolToUse != null)
-            {
-                bool equipped = toolToUse.OnInteract(this);
-
-                if (equipped)
-                {
-                    toolToUse.gameObject.SetActive(true);
-                    toolToUse.SetVisible(true);
-                }
-            }
 
             //RequestPlayerControllerState(EPlayerControllerState.Operating);
 

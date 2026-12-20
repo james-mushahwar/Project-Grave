@@ -196,7 +196,7 @@ namespace _Scripts.Gameplay.Player.Controller{
                 IStorage bestInventoryStorage = GetNextBestStorageInInventory();
                 if (bestInventoryStorage != null) 
                 {
-                    bestInventoryStorage.TryStore(storable);
+                    stored = bestInventoryStorage.TryStore(storable);
                 }
             }
 

@@ -168,26 +168,23 @@ namespace _Scripts.Gameplay.General.Morgue.Operation.Tools{
                 IStorage nextStorage = pc.PlayerStorage.GetNextBestStorage();
                 if (nextStorage != null)
                 {
-                    IStorable prevStored = nextStorage.TryRemove(null);
+                    IStorable prevStored = nextStorage.GetStorable<IStorable>();
                     if (prevStored != null)
                     {
                         MorgueToolActor oldTool = prevStored.GetStorableParent() as MorgueToolActor;
-                        if (oldTool != null)
+                        if (oldTool == null || !pc.ReturnOperatingToolToSlot(oldTool))
                         {
-                            pc.ReturnOperatingToolToSlot(oldTool);
+                            Debug.LogError("Could not return the item held by the player before equipping " + name, this);
+                            return false;
                         }
                     }
 
                     bool stored = nextStorage.TryStore(this);
-                    if (stored)
-                    {
-                        //pc.EquippedOperatingTool = this;
-                    }
+                    return stored;
                 }
-
             }
 
-            return true;
+            return false;
         }
 
         public override void OnReaction(EMorgueStimulus stimulus)
