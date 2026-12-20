@@ -352,6 +352,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             get { return _targetDeadlineTimeCurrency; }
         }
 
+        private const int _maxDeadlineChoices = 3;
+
         public int DeadlineChoicesCount
         {
             get
@@ -361,24 +363,17 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
                 if (currentChapter == EChapter.Prologue)
                 {
-                    return Mathf.Max(0, 3 - deadlinesDoneThisChapter);
+                    return Mathf.Clamp(3 - deadlinesDoneThisChapter, 0, _maxDeadlineChoices);
                 }
                 if (currentChapter == EChapter.Chapter1)
                 {
-                    if (deadlinesDoneThisChapter == 0)
-                    {
-                        return 1;
-                    }
-                    else
-                    {
-                        return 2;
-                    }
+                    return _maxDeadlineChoices;
                 }
                 if (currentChapter == EChapter.Chapter2)
                 {
-                    return Mathf.Max(0, 3 - deadlinesDoneThisChapter);
+                    return Mathf.Clamp(3 - deadlinesDoneThisChapter, 0, _maxDeadlineChoices);
                 }
-                return 0;
+                return 1;
             }
         }
 
