@@ -324,6 +324,7 @@ namespace _Scripts.Gameplay.ActionSequence {
             }
         }
 #endregion
+
         //Day any/loop events
         public void DayAny_EndOfWorkingDayBanking_Event()
         {
@@ -426,6 +427,34 @@ namespace _Scripts.Gameplay.ActionSequence {
             {
                 Debug.LogError("Cannot start the trap door character reveal sequence on " + name, this);
                 ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
+            }
+        }
+        #endregion
+
+        #region Chapter 1 Events
+        public static void CompletedDeadlines_Event()
+        {
+            if (ProgressManager.Instance == null || ProgressManager.Instance.Chapter != EChapter.Chapter1)
+                return;
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_NightShiftReveal))
+            {
+                Debug.LogWarning("Cannot start the Chapter 1 completed deadlines sequence");
+            }
+        }
+
+        public void Chapter1_CompletedDeadlines_Reveal_Event()
+        {
+            if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
+            {
+                Debug.LogError("Cannot pause the Chapter 1 night shift reveal sequence for the reveal");
+                return;
+            }
+
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_NightShiftReveal_Reveal))
+            {
+                Debug.LogError("Cannot start the Chapter 1 night shift reveal sequence");
+                ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
             }
         }
         #endregion

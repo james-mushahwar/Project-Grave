@@ -42,5 +42,18 @@ namespace _Scripts.Gameplay.Architecture.Managers
                 _deadlinesCompletedThisChapter = 0;
             }
         }
+
+        public bool CheckAllDeadlinesCompleted()
+        {
+            bool completed = false;
+            if (ProgressManager.Instance != null)
+            {
+                if (ProgressManager.Instance.Chapter == EChapter.Chapter1)
+                {
+                    completed = ProgressManager.Instance.DeadlinesCompletedThisChapter >= 3;
+                }
+            }
+            return completed;
+        }
     }
 }

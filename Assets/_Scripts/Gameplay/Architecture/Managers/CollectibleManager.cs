@@ -11,8 +11,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
     public enum ECollectibleItem : UInt16
     {
         None = 0,
+        //Chapter 1 rewards
         TrapDoorKey,
         AssistantGift,
+        HookGift,
+        Candle,
     }
 
     public class CollectibleManager : GameManager<CollectibleManager>, IManager
@@ -54,6 +57,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _unlockedItems.Add(ECollectibleItem.TrapDoorKey, false);
             _unlockedItems.Add(ECollectibleItem.AssistantGift, false);
+            _unlockedItems.Add(ECollectibleItem.HookGift, false);
+            _unlockedItems.Add(ECollectibleItem.Candle, false);
 
             _upgradesUnlocked = new List<bool>(_upgrades.Count);
             _upgradesSpawned = new List<BaseCollectible>(_upgrades.Count); 

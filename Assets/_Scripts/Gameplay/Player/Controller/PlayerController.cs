@@ -1877,10 +1877,10 @@ namespace _Scripts.Gameplay.Player.Controller{
                     Event_ExamineTool_Pickup();
                 }
             }
-            else if (item == ECollectibleItem.AssistantGift)
+            else
             {
-                // Handle AssistantGift unlock logic here
-                GameObject assistantGiftActor = CollectibleManager.Instance.GetItemActor(ECollectibleItem.AssistantGift);
+                // Handle all unlocks here unlock logic here
+                GameObject assistantGiftActor = CollectibleManager.Instance.GetItemActor(item);
                 MorgueToolActor giftTool = assistantGiftActor != null ? assistantGiftActor.GetComponent<MorgueToolActor>() : null;
 
                 if (giftTool != null)

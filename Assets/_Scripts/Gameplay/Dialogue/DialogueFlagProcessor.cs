@@ -17,6 +17,10 @@ namespace _Scripts.Gameplay.Dialogue
         private const string _timeBankedSoFar = "TIME_BANKED";
         private const string _remainingTimeBanked = "TIME_BANK_DIFFERENCE";
         #endregion
+        #region Chapter 1
+        private const string _showRewardCandle = "SHOW_REWARD_CANDLE";
+        private const string _showRewardCandleLowercase = "show_reward_candle";
+        #endregion
         #region Receptionist
         private const string _receptionistDeadlineSummary = "RECEPTIONIST_DEADLINE_SUMMARY";
         #endregion
@@ -44,6 +48,8 @@ namespace _Scripts.Gameplay.Dialogue
             Replace(sb, _remainingTimeBanked);
             Replace(sb, _showDeadlineReward);
             Replace(sb, _hideDeadlineReward);
+            Replace(sb, _showRewardCandle);
+            Replace(sb, _showRewardCandleLowercase);
             Replace(sb, _receptionistDeadlineSummary);
             return sb.ToString();
         }
@@ -142,6 +148,11 @@ namespace _Scripts.Gameplay.Dialogue
                     }
                     value = "";
                     ContractsManager.Instance.ShowDeadlineReward(false);
+                    return true;
+                case _showRewardCandle:
+                case _showRewardCandleLowercase:
+                    value = "";
+                    // Show the candle reward here.
                     return true;
             }
             return false;

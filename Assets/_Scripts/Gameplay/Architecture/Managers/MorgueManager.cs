@@ -18,6 +18,7 @@ using _Scripts.Gameplay.Characters.Receptionist;
 using _Scripts._Game.Dialogue;
 using _Scripts.Gameplay.Player.Controller;
 using _Scripts.Gameplay.Animate.Player;
+using _Scripts.Gameplay.ActionSequence;
 
 namespace _Scripts.Gameplay.Architecture.Managers{
 
@@ -338,6 +339,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_DeadlineQuota, EndOfWorkingDay_DeadlineBalanceCheck);
 
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Chapter1_NightShiftReveal_Reveal, Chapter1_RevealNightShift_Explanation);
+
             if (GameStateManager.Instance.IsPlayingFullGame)
             {
                 if (GameStateManager.Instance.IsSkippingToDayLoop)
@@ -359,7 +362,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             _receptionist.Setup();
         }
 
-#region Debug Functions
+        #region Debug Functions
         private void Debug_PlayerDrowsy()
         {
             PlayerManager.Instance.CurrentPlayerController.TriggerDrowsy();
@@ -410,10 +413,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
             if (pc != null)
             {
-                ECollectibleItem item = CollectibleManager.Instance.IsItemUnlocked(ECollectibleItem.TrapDoorKey)
-                    ? ECollectibleItem.AssistantGift
-                    : ECollectibleItem.TrapDoorKey;
-
+                ECollectibleItem item = ECollectibleItem.Candle;
+                while (CollectibleManager.Instance.IsItemUnlocked(item))
+                {
+                    item = (ECollectibleItem)((int)item - 1);
+                }
                 StartCoroutine(pc.PlayerPickupItem(item));
 
             }
@@ -1209,6 +1213,41 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
 
+            ProcessEndOfChapter();
+        }
+
+        private void ProcessEndOfChapter()
+        {
+            bool deadlinesCompleted = ProgressManager.Instance.CheckAllDeadlinesCompleted();
+            if (deadlinesCompleted)
+            {
+                TimelineActionSequence.CompletedDeadlines_Event();
+            }
+        }
+        #endregion
+
+        #region Chapter 1
+        private IEnumerator Chapter1_RevealNightShift_Explanation()
+        {
+            EDialogueEvent dialogueEvent = EDialogueEvent.Chapter1_RevealNightShift_Explanation;
+
+            if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
+            {
+                Debug.LogError("Cannot start chapter 1 reveal night shift explanation dialogue " + dialogueEvent + " on " + name, this);
+            }
+
+            while (DialogueManager.Instance.IsPlayingDialogue(dialogueEvent))
+            {
+                yield return null;
+            }
+
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+
+            StartCoroutine(pc.PlayerPickupItem(ECollectibleItem.Candle));
+
+            Debug.Log("Player received candle");
+
+            ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }
         #endregion
     }

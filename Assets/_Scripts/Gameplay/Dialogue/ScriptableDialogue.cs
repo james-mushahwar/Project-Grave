@@ -20,6 +20,7 @@ namespace _Scripts._Game.Dialogue{
     public enum EDialogueEvent
     {
         None = 0,
+//Day 0
         Day0_MeetReceptionist_Speech,
         Day0_SawBody_Prompt,
         Day0_StoreBody_Prompt,
@@ -27,12 +28,12 @@ namespace _Scripts._Game.Dialogue{
         Day0_Exposition_Speech,
         Day0_Optional_FinishSawingBodyParts_Prompt,
         Day0_Optional_FinishStoringBodyParts_Prompt,
-
+//Day 1
         Day1_ChooseContract_Prompt = 100,
         Day1_ReceptionistQuota_Speech,
         
 
-
+//Day any
         DayAny_EndWorkReceptionist_Speech = 102,
 
         DayAny_TrapDoorCharacter_FirstReveal = 1000,
@@ -49,6 +50,10 @@ namespace _Scripts._Game.Dialogue{
         DayAny_ChooseDeadline_Intro = 11000,
         DayAny_ChooseDeadline_ShowChoices,
         DayAny_ChooseDeadline_Summary,
+
+
+//Chapters
+        Chapter1_RevealNightShift_Explanation = 100000,
 
    
         COUNT

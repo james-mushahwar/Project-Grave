@@ -56,6 +56,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_TrapDoor_Unlock = 11100,
         DayAny_TrapDoor_Open,
         DayAny_TrapDoor_Close,
+
+        //Chapter 1
+        Chapter1_NightShiftReveal = 12000,
+        Chapter1_NightShiftReveal_Reveal,
     }
 
     public enum EActionSequencePauseReason : uint
@@ -381,6 +385,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 canPlay = !isTutorialDay && MorgueManager.Instance.WorkdDoneForDay &&
                     _quotaCheckCompletedDay != MorgueManager.Instance.DayCount &&
                     !IsPlayingActionSequence(seqEvent);
+            }
+            else if (seqEvent == EActionSequenceEvent.Chapter1_NightShiftReveal)
+            {
+                canPlay = ProgressManager.Instance.Chapter == EChapter.Chapter1;
             }
             else if (seqEvent == EActionSequenceEvent.DayAny_GoToSleep && isTutorialDay)
             {
