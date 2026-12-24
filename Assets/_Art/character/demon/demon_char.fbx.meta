@@ -12,6 +12,31 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: demonChair_leather
+    second: {fileID: 2100000, guid: d6c4d4647045ea2439d407b95b7ea5d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: demonChair_metal
+    second: {fileID: 2100000, guid: f0a3b4cf507108a439e45e3e03582524, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: demonChair_pole
+    second: {fileID: 2100000, guid: 630182829e2f95645919f107dbf4e773, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: demonChair_stand
+    second: {fileID: 2100000, guid: f1640c163f12d3341a08f933d217a114, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: demonChair_wood
+    second: {fileID: 2100000, guid: f2eb22969b187f84c89d6261c81876f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: demonHead_mat
     second: {fileID: 2100000, guid: 4b078885c2824c84d9af91ebbf8e671c, type: 2}
   materials:
@@ -22,7 +47,7 @@ ModelImporter:
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
-    resampleCurves: 1
+    resampleCurves: 0
     optimizeGameObjects: 0
     removeConstantScaleCurves: 0
     motionNodeName: 
