@@ -42,9 +42,14 @@ namespace _Scripts.Gameplay.Architecture.Managers
                 return;
             }
 
-            Seed = _randomSeed ? BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0) : _master;
+            Seed = _randomSeed ? GenerateRandomSeed() : _master;
             _runRandom = new SeededRandom(Seed);
             Debug.Log("Run seed: " + Seed, this);
+        }
+
+        internal static int GenerateRandomSeed()
+        {
+            return BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0);
         }
 
         // Use stable identifiers for each system and choice-dependent event.
