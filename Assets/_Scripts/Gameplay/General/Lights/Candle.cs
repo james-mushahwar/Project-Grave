@@ -39,6 +39,12 @@ namespace _Scripts.Gameplay.General.Lights {
             }
 
             _defaultIntensity = _candleLight.intensity;
+            LightingManager.Instance.AddCandle(this);
+        }
+
+        private void OnDestroy()
+        {
+            LightingManager.Instance.RemoveCandle(this);
         }
 
         public void OnSuccessReaction()

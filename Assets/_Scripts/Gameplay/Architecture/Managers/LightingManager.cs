@@ -45,7 +45,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         }
 
         [Header("Room lighting")]
-        private List<Candle> _roomCandles;
+        private List<Candle> _roomCandles = new List<Candle>();
         #endregion
 
         public void ManagedPostInGameLoad()
@@ -53,6 +53,20 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             _roomCandles = FindObjectsByType<Candle>(FindObjectsSortMode.None).ToList();
         }
 
+        public void AddCandle(Candle candle)
+        {
+            if (!_roomCandles.Contains(candle))
+            {
+                _roomCandles.Add(candle);
+            }
+        }
+        public void RemoveCandle(Candle candle)
+        {
+            if (_roomCandles.Contains(candle))
+            {
+                _roomCandles.Remove(candle);
+            }
+        }
         [ContextMenu("Start night time lighting")]
         public void StartNightTime()
         {
@@ -61,6 +75,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 candle.TryLightOn(true);
             }
         }
+        [ContextMenu("Stop night time lighting")]
+        public void StopNightTime()
+        {
+            foreach (var candle in _roomCandles)
+            {
+                // Assuming there is a method to turn off the candle light
+                candle.TryLightOn(false);
+            }
+        }
+
     }
     
 }

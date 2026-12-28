@@ -1186,6 +1186,10 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     }
                 }
             }
+            else
+            {
+                LightingManager.Instance.StopNightTime();
+            }
         }
         // lose conditions and resetting
         public void OnDayQuotaFailed()
