@@ -89,6 +89,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         private FContractRequirement _submitted; //progress
         public FContractRequirement Submitted { get { return _submitted; } }
 
+        public BodyMorgueActor Body { get; internal set; }
+
         public string UID
         {
             get { return _uid; }
@@ -100,6 +102,9 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public virtual MorgueContract Clone()
         {
             var clone = (MorgueContract)this.MemberwiseClone(); // Shallow copies fields
+            clone.Body = null;
+            clone._submitted = new FContractRequirement();
+            clone._submitted._bodyPart = new List<EMorgueBodyPart>();
             return clone;
         }
 
@@ -166,6 +171,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
     {
         private Stack<MorgueContract> _reserveContracts = new Stack<MorgueContract>(); // this is the amount of contracts per day e.g. 8
         private List<MorgueContract> _selectableContracts = new List<MorgueContract>(); // this is the list added from the reserves that stores what contracts are available to scroll through and select
+        private List<MorgueContract> _nightShiftContracts = new List<MorgueContract>();
+
+        public IReadOnlyList<MorgueContract> NightShiftContracts => _nightShiftContracts;
+        private List<MorgueContract> CurrentBodyContracts =>
+            MorgueManager.Instance != null && MorgueManager.Instance.IsNightShift ? _nightShiftContracts : _selectableContracts;
       
         [SerializeField]
         private ScriptableContractsCollection _contractCollection;
@@ -183,7 +193,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get
             {
-                return _selectableContracts.Count;
+                return CurrentBodyContracts.Count;
             }
         }
 
@@ -202,19 +212,34 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         public int SelectableContractsMidpoint
         {
-            get => _selectableContracts.Count / 2;
+            get => CurrentBodyContracts.Count / 2;
+        }
+
+        public int PlayerHighlightedContractDisplayIndex
+        {
+            get
+            {
+                List<ContractActor> displays = _isChoosingDeadline ? _deadlineContractDisplays : _officeContractDisplays;
+                if (displays == null || displays.Count == 0)
+                {
+                    return -1;
+                }
+
+                return PlayerHighlightedContractIndex % displays.Count;
+            }
         }
 
         public MorgueContract PlayerChosenContract
         {
             get
             {
-                if (_isChoosingDeadline || _selectableContracts.Count == 0 || _playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= _selectableContracts.Count)
+                List<MorgueContract> contracts = CurrentBodyContracts;
+                if (_isChoosingDeadline || contracts.Count == 0 || _playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= contracts.Count)
                 {
                     return null;
                 }
 
-                MorgueContract contract = _selectableContracts[_playerHighlightedContractIndex];
+                MorgueContract contract = contracts[_playerHighlightedContractIndex];
 
                 if (contract == null)
                 {
@@ -245,7 +270,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 if (PlayerChosenContract != null)
                 {
-                    return _officeContractDisplays[_playerHighlightedContractIndex];
+                    int displayIndex = PlayerHighlightedContractDisplayIndex;
+                    return displayIndex >= 0 ? _officeContractDisplays[displayIndex] : null;
                 }
 
                 return null;
@@ -324,8 +350,29 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         public bool HasAvailableDeadlineContracts => _availableDeadlineContracts.Count > 0;
 
         // number of contract options currently shown in the book (and by the UI markers)
-        public int DisplayedContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : _maxSelectableContracts;
-        private int NavigableContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : _selectableContracts.Count;
+        public int DisplayedContractsCount
+        {
+            get
+            {
+                if (_isChoosingDeadline)
+                {
+                    return _deadlineChoices.Count;
+                }
+                if (MorgueManager.Instance == null || !MorgueManager.Instance.IsNightShift)
+                {
+                    return _maxSelectableContracts;
+                }
+                if (_officeContractDisplays == null || _officeContractDisplays.Count == 0)
+                {
+                    return 0;
+                }
+
+                int displayCount = _officeContractDisplays.Count;
+                int firstIndex = Mathf.Max(0, _playerHighlightedContractIndex) / displayCount * displayCount;
+                return Mathf.Clamp(_nightShiftContracts.Count - firstIndex, 0, displayCount);
+            }
+        }
+        private int NavigableContractsCount => _isChoosingDeadline ? _deadlineChoices.Count : CurrentBodyContracts.Count;
         #endregion
 
         private Coroutine _showPortableContractSequence;
@@ -392,24 +439,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             get
             {
-                if (PlayerHighlightedContractIndex < 0)
-                {
-                    return ERigBehaviourType.None;
-                }
-
-                if (PlayerHighlightedContractIndex == 0)
-                {
-                    return ERigBehaviourType.Player_ContractPosition1;
-                }
-                if (PlayerHighlightedContractIndex == 1)
-                {
-                    return ERigBehaviourType.Player_ContractPosition2;
-                }
-                if (PlayerHighlightedContractIndex == 2)
-                {
-                    return ERigBehaviourType.Player_ContractPosition3;
-                }
-                return ERigBehaviourType.None;
+                return GetRigTypeForIndex(PlayerHighlightedContractDisplayIndex);
             }
         }
 
@@ -417,6 +447,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             _reserveContracts = new Stack<MorgueContract>();
             _selectableContracts = new List<MorgueContract>();
+            _nightShiftContracts.Clear();
             _officeContractDisplays = new List<ContractActor>();
             _deadlineContractDisplays = new List<ContractActor>();
             _availableDeadlineContracts.Clear();
@@ -741,6 +772,12 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
                     if (newContract != null)
                     {
+                        if (GameStateManager.Instance.IsPlayingFullGame &&
+                            !MorgueManager.Instance.AssignBodyToContract(newContract))
+                        {
+                            continue;
+                        }
+
                         _reserveContracts.Push(newContract);
                     }
                 }
@@ -805,7 +842,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return;
             }
 
-            int startingIndex = _playerHighlightedContractIndex / displayCount;
+            int startingIndex = Mathf.Max(0, _playerHighlightedContractIndex) / displayCount;
+            List<MorgueContract> contracts = CurrentBodyContracts;
 
             for (int i = 0; i < displayCount; i++)
             {
@@ -813,9 +851,9 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
                 MorgueContract indexedContract = null;
                 int index = (startingIndex * displayCount) + i;
-                if (index < _selectableContracts.Count)
+                if (index < contracts.Count)
                 {
-                    indexedContract = _selectableContracts[index];
+                    indexedContract = contracts[index];
                 }
 
                 if (display != null)
@@ -835,13 +873,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         public Transform GetContractPointingTransform()
         {
-            if (_playerHighlightedContractIndex < 0)
+            int displayIndex = PlayerHighlightedContractDisplayIndex;
+            if (displayIndex < 0)
             {
                 return null;
             }
 
             List<ContractActor> displays = _isChoosingDeadline ? _deadlineContractDisplays : _officeContractDisplays;
-            return _playerHighlightedContractIndex < displays.Count ? displays[_playerHighlightedContractIndex].GetPointTransform : null;
+            return displays[displayIndex].GetPointTransform;
         }
 
         public void NextContractHighlighted()
@@ -869,6 +908,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
 
             bool hookSubmission = submissionObj is GroupMorgueStorage;
+
+            if (!hookSubmission && GameStateManager.Instance.IsPlayingFullGame && submissionObj is OperatingTable table)
+            {
+                MorgueContract contract = PlayerChosenContract;
+                if (contract == null || contract.Body == null || table.GetBody() != contract.Body)
+                {
+                    Debug.LogWarning("Cannot submit a body that is not assigned to the selected contract.", this);
+                    return false;
+                }
+            }
 
             bool correctSubmission = submissionObj.OnSubmitted(hookSubmission ? HookContract : PlayerChosenContract);
             if (!correctSubmission)
@@ -903,7 +952,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                     CollectibleManager.Instance.AddCurrency(PlayerChosenContract._reward._timeCurrency);
 
                     //remove old contract
-                    _selectableContracts.Remove(PlayerChosenContract);
+                    CurrentBodyContracts.Remove(PlayerChosenContract);
                     _playerHighlightedContractIndex = SelectableContractsMidpoint;
                     //ContractActor contractActor = GetContractActor(PlayerChosenContract);
 
@@ -938,6 +987,13 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return;
             }
 
+            if (!_isChoosingDeadline && GameStateManager.Instance.IsPlayingFullGame &&
+                MorgueManager.Instance.WorkdDoneForDay &&
+                !MorgueManager.Instance.CanChooseNightShiftContracts)
+            {
+                return;
+            }
+
             if (_isChoosingDeadline)
             {
                 if (_playerHighlightedContractIndex < 0 || _playerHighlightedContractIndex >= _deadlineChoices.Count)
@@ -952,10 +1008,11 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                     _playerHighlightedContractIndex = SelectableContractsMidpoint;
                 }
 
+                List<MorgueContract> contracts = CurrentBodyContracts;
                 if (_playerHighlightedContractIndex < 0 ||
-                    _playerHighlightedContractIndex >= _selectableContracts.Count ||
-                    _selectableContracts[_playerHighlightedContractIndex] == null ||
-                    _selectableContracts[_playerHighlightedContractIndex].Active)
+                    _playerHighlightedContractIndex >= contracts.Count ||
+                    contracts[_playerHighlightedContractIndex] == null ||
+                    contracts[_playerHighlightedContractIndex].Active)
                 {
                     return;
                 }
@@ -980,26 +1037,52 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 return;
             }
 
+            if (GameStateManager.Instance.IsPlayingFullGame && MorgueManager.Instance.WorkdDoneForDay &&
+                !MorgueManager.Instance.CanChooseNightShiftContracts)
+            {
+                PlayerManager.Instance.CurrentPlayerController?.LeaveContractView();
+                return;
+            }
+
             if (_playerHighlightedContractIndex == -1)
             {
                 _playerHighlightedContractIndex = SelectableContractsMidpoint;
             }
 
-            if (_playerHighlightedContractIndex >= 0 && _playerHighlightedContractIndex < _selectableContracts.Count)
+            List<MorgueContract> contracts = CurrentBodyContracts;
+            if (_playerHighlightedContractIndex >= 0 && _playerHighlightedContractIndex < contracts.Count)
             {
-                MorgueContract contract = _selectableContracts[_playerHighlightedContractIndex];
+                MorgueContract contract = contracts[_playerHighlightedContractIndex];
 
                 if (contract != null)
                 {
                     if (contract.Active == false)
                     {
-                        MorgueContract beforeContract = PlayerChosenContract;
-                        if (beforeContract != null)
+                        if (GameStateManager.Instance.IsPlayingFullGame && contract.Body == null)
                         {
-                            beforeContract.ActivateContract(false);
+                            Debug.LogError("Cannot choose a contract without an assigned body.", this);
+                            return;
+                        }
+
+                        foreach (MorgueContract selectableContract in contracts)
+                        {
+                            selectableContract?.ActivateContract(false);
                         }
 
                         contract.ActivateContract(true);
+                        if (!MorgueManager.Instance.WorkTimeActive)
+                        {
+                            bool started = MorgueManager.Instance.IsNightShift
+                                ? MorgueManager.Instance.StartNightShift()
+                                : MorgueManager.Instance.StartWorkingDay();
+                            if (!started)
+                            {
+                                contract.ActivateContract(false);
+                                Debug.LogError("Cannot choose a contract because work could not be started.", this);
+                                return;
+                            }
+                        }
+
                         RefreshContracts();
                         Echo_ContractRequirements();
 
@@ -1008,11 +1091,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                             //leave book, show chosen contract
                             PlayerManager.Instance.CurrentPlayerController.LeaveContractView();
                             ShowPortableContract();
-                        }
-
-                        if (MorgueManager.Instance.WorkTimeActive == false)
-                        {
-                            MorgueManager.Instance.StartWorkingDay();
                         }
 
                         MorgueManager.Instance.SpawnBodySequenceCommand(true, false);
@@ -1058,12 +1136,49 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             {
                 beforeContract.ActivateContract(false);
             }
-            _playerHighlightedContractIndex = -1;
+            _playerHighlightedContractIndex = MorgueManager.Instance != null && MorgueManager.Instance.IsNightShift ? 0 : -1;
 
             if (refreshContracts)
             {
                 RefreshContracts();
             }
+        }
+
+        public void MoveContractToNightShift(MorgueContract contract)
+        {
+            if (contract == null || !_selectableContracts.Remove(contract))
+            {
+                Debug.LogWarning("Cannot move a contract that is not selectable to the night shift.", this);
+                return;
+            }
+
+            contract.ActivateContract(false);
+            _nightShiftContracts.Add(contract);
+        }
+
+        public void MoveDisplayedContractsToNightShift()
+        {
+            while (_selectableContracts.Count > 0)
+            {
+                MorgueContract contract = _selectableContracts[0];
+                if (contract == null)
+                {
+                    Debug.LogWarning("Removing a missing selectable contract.", this);
+                    _selectableContracts.RemoveAt(0);
+                    continue;
+                }
+
+                MoveContractToNightShift(contract);
+            }
+
+            _playerHighlightedContractIndex = -1;
+            RefreshContracts();
+        }
+
+        public void OnShiftChanged()
+        {
+            _playerHighlightedContractIndex = 0;
+            RefreshContracts();
         }
 
 #region DeadlineReward

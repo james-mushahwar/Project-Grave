@@ -105,7 +105,7 @@ namespace _Scripts.Gameplay.UI.Contract {
 
         private void UpdateSelectedMarker()
         {
-            int playerSelectedContract = ContractsManager.Instance.PlayerHighlightedContractIndex;
+            int playerSelectedContract = ContractsManager.Instance.PlayerHighlightedContractDisplayIndex;
             for (int i = 0; i <_contractUIMarkers.Count; i++)
             {
                 UIMarker uIMarker = _contractUIMarkers[i];

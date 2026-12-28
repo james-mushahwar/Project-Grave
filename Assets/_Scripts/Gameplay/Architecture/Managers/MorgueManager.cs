@@ -254,6 +254,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         [SerializeField] private MorgueActor _morgueActor;
         private GameObject _houseChuteRoot;
         private List<MorgueActor> _pendingHouseMorgueActors = new List<MorgueActor>();
+        private Dictionary<BodyMorgueActor, HashSet<MorgueContract>> _bodyContracts = new Dictionary<BodyMorgueActor, HashSet<MorgueContract>>();
 
         private Receptionist _receptionist;
 
@@ -266,6 +267,9 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         private GroupMorgueStorage _hooksStorage;
 
         private Coroutine _spawnBodyCoroutine;
+        private bool _contractSubmissionInProgress;
+        private bool _endingWorkContracts;
+        private bool _isNightShift;
 
         public Coroutine SpawnBodyCororutine
         {
@@ -277,6 +281,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         public bool WorkTimeActive { get => _workTimeActive; }
         public float WorkTimeRemaining { get => _workTimeRemaining; }
+        public bool IsNightShift => _isNightShift;
+        public bool CanChooseNightShiftContracts => _isNightShift && !_endingWorkContracts;
 
         private List<IMorgueTickable> _morgueTickables = new List<IMorgueTickable>();
         private List<IMorgueTickable> _morgueTickablesToBeRemoved = new List<IMorgueTickable>();
@@ -321,6 +327,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 //InputManager.Instance.MasterPlayerInput.Game.Debug_SpawnBody.started += ctx => InvokeDayNightTransition();
                 InputManager.Instance.MasterPlayerInput.Game.Debug_1.started += ctx => Debug_AddCurrency();
                 InputManager.Instance.MasterPlayerInput.Game.Debug_2.started += ctx => Debug_ResolveDeadlineReward();
+                InputManager.Instance.MasterPlayerInput.Game.Debug_3.started += ctx => Debug_StartNightShift();
             }
 
             _morgueTickables = FindObjectsOfType<MonoBehaviour>(true).OfType<IMorgueTickable>().ToList();
@@ -360,6 +367,11 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             //receptionist
             _receptionist = FindAnyObjectByType<Receptionist>();
             _receptionist.Setup();
+        }
+
+        private void Debug_StartNightShift()
+        {
+            EnterNightShift();
         }
 
         #region Debug Functions
@@ -425,6 +437,23 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 #endregion
         public IEnumerator PlayerSleep()
         {
+            if (_isNightShift && _workTimeActive)
+            {
+                StopWorkingDay();
+            }
+
+            while (_endingWorkContracts)
+            {
+                yield return null;
+            }
+
+            if (_isNightShift)
+            {
+                ContractsManager.Instance.ClearSelectedContract(null, false);
+                _isNightShift = false;
+                ContractsManager.Instance.OnShiftChanged();
+            }
+
             //disable player effects
             VolumeManager.Instance.SetPlayerDrowsy(false);
 
@@ -586,9 +615,144 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             if (_spawnBodyCoroutine == null)
             {
                 bool tableInRoom = OperationManager.Instance.OperatingTable.TableInRoom;
+                _contractSubmissionInProgress = tableInRoom && isContractSubmission;
                 _spawnBodyCoroutine = StartCoroutine(SpawnBodySequence(
                     tableInRoom, exitAndEnter || !tableInRoom, isContractSubmission));
             }
+        }
+
+        public bool AssignBodyToContract(MorgueContract contract, BodyMorgueActor body = null)
+        {
+            if (contract == null || contract.Body != null)
+            {
+                Debug.LogError("Cannot assign a body to a missing or already assigned contract.", this);
+                return false;
+            }
+
+            if (body == null)
+            {
+                body = GetUnassignedPooledBody();
+                if (body == null)
+                {
+                    body = CreatePooledBody();
+                }
+            }
+            else if (!_pendingHouseMorgueActors.Contains(body) && !_bodyContracts.ContainsKey(body))
+            {
+                Debug.LogError("Cannot assign a body that is not managed by the body pool.", this);
+                return false;
+            }
+
+            if (body == null)
+            {
+                return false;
+            }
+
+            if (!_bodyContracts.TryGetValue(body, out HashSet<MorgueContract> contracts))
+            {
+                contracts = new HashSet<MorgueContract>();
+                _bodyContracts.Add(body, contracts);
+            }
+
+            contracts.Add(contract);
+            contract.Body = body;
+            return true;
+        }
+
+        private BodyMorgueActor GetUnassignedPooledBody()
+        {
+            foreach (MorgueActor actor in _pendingHouseMorgueActors)
+            {
+                BodyMorgueActor body = actor as BodyMorgueActor;
+                if (body != null && !_bodyContracts.ContainsKey(body))
+                {
+                    return body;
+                }
+            }
+
+            return null;
+        }
+
+        private BodyMorgueActor CreatePooledBody()
+        {
+            BodyMorgueActor prefab = _morgueActor as BodyMorgueActor;
+            if (prefab == null || _houseChuteRoot == null)
+            {
+                Debug.LogError("Cannot create a pooled body without a body prefab and chute root.", this);
+                return null;
+            }
+
+            BodyMorgueActor body = Instantiate(prefab, _houseChuteRoot.transform, false);
+            body.gameObject.SetActive(false);
+            body.Setup();
+            AddMorgueTickable(body);
+            _pendingHouseMorgueActors.Add(body);
+            body.transform.localPosition = Vector3.left * ((_pendingHouseMorgueActors.Count - 1) * 2.0f);
+            return body;
+        }
+
+        private bool ReturnBodyToPool(BodyMorgueActor body)
+        {
+            if (body == null)
+            {
+                return false;
+            }
+
+            if (body.IsStored() && body.Stored.TryRemove(body) == null)
+            {
+                Debug.LogError("Cannot return body to the pool because it could not be removed from storage.", body);
+                return false;
+            }
+
+            if (!_pendingHouseMorgueActors.Contains(body))
+            {
+                _pendingHouseMorgueActors.Add(body);
+            }
+
+            int index = _pendingHouseMorgueActors.IndexOf(body);
+            body.transform.SetParent(_houseChuteRoot.transform);
+            body.transform.localPosition = Vector3.left * (index * 2.0f);
+            body.gameObject.SetActive(false);
+            return true;
+        }
+
+        private void FinishBodySubmission(MorgueContract contract, BodyMorgueActor body, bool completed)
+        {
+            if (body == null)
+            {
+                return;
+            }
+
+            if (!completed)
+            {
+                ReturnBodyToPool(body);
+                return;
+            }
+
+            if (contract == null || !_bodyContracts.TryGetValue(body, out HashSet<MorgueContract> contracts) ||
+                !contracts.Contains(contract))
+            {
+                Debug.LogError("Cannot retire a body without its assigned contract.", body);
+                return;
+            }
+
+            if (!ReturnBodyToPool(body))
+            {
+                return;
+            }
+
+            contracts.Remove(contract);
+            contract.Body = null;
+            if (contracts.Count > 0)
+            {
+                return;
+            }
+
+            _bodyContracts.Remove(body);
+            _pendingHouseMorgueActors.Remove(body);
+            RemoveMorgueTickable(body);
+            Destroy(body.gameObject);
+            CreatePooledBody();
         }
 
         //send table out the room
@@ -618,18 +782,15 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 if (contractSubmission)
                 {
                     //submit body - contract check
+                    MorgueContract submittedContract = ContractsManager.Instance.PlayerChosenContract;
+                    BodyMorgueActor submittedBody = OperationManager.Instance.OperatingTable.GetBody();
                     bool completedContract = ContractsManager.Instance.OnSubmission(OperationManager.Instance.OperatingTable);
-                    if (completedContract)
+                    FinishBodySubmission(submittedContract, submittedBody, completedContract);
+                    if (!completedContract && submittedContract != null && !_isNightShift)
                     {
+                        ContractsManager.Instance.MoveContractToNightShift(submittedContract);
                     }
-                    else
-                    {
-                        //completedContract = ContractsManager.Instance.OnSubmission(_hooksStorage);
-                        //if (completedContract)
-                        //{
-                        //}
-                    }
-                    ContractsManager.Instance.ClearSelectedContract();
+                    ContractsManager.Instance.ClearSelectedContract(submittedContract);
                 }
 
                 //OperationManager
@@ -678,6 +839,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 yield return CallTable();
             }
 
+            _contractSubmissionInProgress = false;
             _spawnBodyCoroutine = null;
         }
 
@@ -708,20 +870,10 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                     {
                         if (playingFullGame)
                         {
-                            _pendingHouseMorgueActors.Add(oldBody);
-                            int index = _pendingHouseMorgueActors.IndexOf(oldBody);
-                            if (oldBody.IsStored())
+                            if (!ReturnBodyToPool(oldBody))
                             {
-                                IStorage storage = oldBody.Stored;
-                                if (storage != null) 
-                                {
-                                    storage.TryRemove(oldBody);
-                                    oldBody.RemoveFromStorage(null);
-                                }
+                                return;
                             }
-                            oldBody.transform.SetParent(_houseChuteRoot.transform);
-                            oldBody.transform.localPosition = Vector3.left * (index * 2.0f);
-                            oldBody.gameObject.SetActive(false);
                         }
                         else
                         {
@@ -733,7 +885,16 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
                 if (playingFullGame)
                 {
-                    MorgueActor actorSpawned = TrySpawnHouseChuteMorgueActor();
+                    MorgueContract contract = ContractsManager.Instance.PlayerChosenContract;
+                    BodyMorgueActor body = contract != null ? contract.Body : GetUnassignedPooledBody();
+                    if (body != null)
+                    {
+                        TrySpawnHouseChuteMorgueActor(body);
+                    }
+                    else if (contract != null)
+                    {
+                        Debug.LogError("The selected contract has no body to bring to the table.", this);
+                    }
                 }
                 else
                 {
@@ -789,25 +950,27 @@ namespace _Scripts.Gameplay.Architecture.Managers{
             return true;
         }
 
-        public MorgueActor TrySpawnHouseChuteMorgueActor()
+        public MorgueActor TrySpawnHouseChuteMorgueActor(BodyMorgueActor body)
         {
-            bool spawned = false;
-            int actorCount = _pendingHouseMorgueActors.Count;
-
-            if (actorCount > 0)
+            if (body == null || !_pendingHouseMorgueActors.Contains(body))
             {
-                MorgueActor actor = _pendingHouseMorgueActors[0];
-                actor.gameObject.SetActive(true);
-                _pendingHouseMorgueActors.RemoveAt(0);
-                if (actor != null)
-                {
-                    actor.EnterHouseThroughChute();
-                }
-
-                return actor;
+                Debug.LogError("The selected contract's body is not available in the pool.", this);
+                return null;
             }
 
-            return null;
+            body.gameObject.SetActive(true);
+            Animation animation = TryEnterHouseChuteAnimation(body);
+            if (animation == null)
+            {
+                body.gameObject.SetActive(false);
+                Debug.LogError("Cannot send the selected contract's body through the chute.", body);
+                return null;
+            }
+
+            body.transform.localRotation = Quaternion.identity;
+            body.CurrentAnimation = animation;
+            _pendingHouseMorgueActors.Remove(body);
+            return body;
         }
         public Animation TryEnterHouseChuteAnimation(MorgueActor actor)
         {
@@ -1053,6 +1216,41 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         }
 
         #region Workday
+        public bool EnterNightShift()
+        {
+            if (!GameStateManager.Instance.IsPlayingFullGame || !_workDoneForDay || _workTimeActive ||
+                _endingWorkContracts || _isNightShift || ContractsManager.Instance.IsChoosingDeadline ||
+                ContractsManager.Instance.IsClosingContractChoice)
+            {
+                Debug.LogWarning("Cannot enter the night shift while the day shift or a contract choice is in progress.", this);
+                return false;
+            }
+
+            _isNightShift = true;
+            ContractsManager.Instance.OnShiftChanged();
+            return true;
+        }
+
+        public bool StartNightShift()
+        {
+            if (!_isNightShift || _workTimeActive || _endingWorkContracts)
+            {
+                Debug.LogWarning("Cannot start night shift work without entering the night shift first.", this);
+                return false;
+            }
+
+            if (ContractsManager.Instance.PlayerChosenContract == null)
+            {
+                Debug.LogWarning("Cannot start night shift work without a selected contract.", this);
+                return false;
+            }
+
+            _workTimeActive = true;
+            _workTimeRemaining = _workDuration;
+            UIManager.Instance.OnStartWorkday();
+            return true;
+        }
+
         //start the timer.
         public bool StartWorkingDay()
         {
@@ -1095,6 +1293,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         public bool StopWorkingDay()
         {
             bool wasWorking = _workTimeActive;
+            bool wasNightShift = _isNightShift;
             _workTimeActive = false;
 
             // Leave any operation immediately; don't depend on the table-exit coroutine running.
@@ -1104,20 +1303,54 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 player.EndOperatingState(true);
             }
 
-            if (OperationManager.Instance.OperatingTable.TableInRoom)
+            _workDoneForDay = true;
+            if (!_endingWorkContracts)
             {
-                SpawnBodySequenceCommand(false, true); // submit what was on the table
+                _endingWorkContracts = true;
+                StartCoroutine(FinishWorkingDayContracts(wasNightShift));
             }
             UIManager.Instance.OnStopWorkday();
-            _workDoneForDay = true;
 
-            _dayNightCycle.StopTargetTimeline();
-            InvokeDayNightTransition(EDayTimeline.Night_Start, EDayTimeTransition.Timelapse_Normal);
-            if (wasWorking && !IsTutorialDay)
+            if (!wasNightShift)
             {
-                DialogueManager.Instance.TryPlayDialogue(EDialogueEvent.DayAny_EndWorkReceptionist_Speech);
+                _dayNightCycle.StopTargetTimeline();
+                InvokeDayNightTransition(EDayTimeline.Night_Start, EDayTimeTransition.Timelapse_Normal);
+                if (wasWorking && !IsTutorialDay)
+                {
+                    DialogueManager.Instance.TryPlayDialogue(EDialogueEvent.DayAny_EndWorkReceptionist_Speech);
+                }
             }
             return true;
+        }
+
+        private IEnumerator FinishWorkingDayContracts(bool nightShift)
+        {
+            bool submissionInProgress = _contractSubmissionInProgress;
+            while (_spawnBodyCoroutine != null)
+            {
+                yield return null;
+            }
+
+            if (!submissionInProgress && OperationManager.Instance.OperatingTable.TableInRoom)
+            {
+                SpawnBodySequenceCommand(false, true);
+                while (_spawnBodyCoroutine != null)
+                {
+                    yield return null;
+                }
+            }
+
+            if (nightShift)
+            {
+                ContractsManager.Instance.ClearSelectedContract(null, false);
+                _isNightShift = false;
+                ContractsManager.Instance.OnShiftChanged();
+            }
+            else
+            {
+                ContractsManager.Instance.MoveDisplayedContractsToNightShift();
+            }
+            _endingWorkContracts = false;
         }
         #endregion
 

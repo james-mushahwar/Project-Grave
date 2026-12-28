@@ -162,7 +162,11 @@ namespace _Scripts.Gameplay.General.Morgue{
                 }
             }
 
-            MorgueManager.Instance.SpawnBodySequenceCommand(false, true);
+            if (!MorgueManager.Instance.WorkdDoneForDay ||
+                (MorgueManager.Instance.IsNightShift && MorgueManager.Instance.WorkTimeActive))
+            {
+                MorgueManager.Instance.SpawnBodySequenceCommand(false, true);
+            }
 
             if (animationDuration > 0f)
             {

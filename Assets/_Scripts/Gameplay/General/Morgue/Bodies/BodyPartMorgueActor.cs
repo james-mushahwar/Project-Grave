@@ -216,16 +216,16 @@ namespace _Scripts.Gameplay.General.Morgue.Bodies{
 
         public override void Tick()
         {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
             _bodyMorgueActor = GetComponentInParent<BodyMorgueActor>();
             if (_bodyMorgueActor != null)
             {
                 BodyMorgueActor.RefreshBones(SkinnedMeshRenderer);
 
-            }
-
-            if (gameObject.activeSelf == false)
-            {
-                return;
             }
 
             if (OperationState != null)

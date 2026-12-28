@@ -182,6 +182,11 @@ namespace _Scripts.Gameplay.General.Morgue.Bodies{
 
         public override void Tick()
         {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
             _torsoMorgueActor = _bodyGeometryGO.GetComponentInChildren<TorsoMorgueActor>();
 
             _headPlaceholderGO.SetActive(GetBodyPartByTag("Human_Head") == null);
