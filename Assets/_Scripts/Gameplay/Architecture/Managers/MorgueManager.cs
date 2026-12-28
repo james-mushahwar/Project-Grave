@@ -1106,7 +1106,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             if (OperationManager.Instance.OperatingTable.TableInRoom)
             {
-                SpawnBodySequenceCommand(false, false);
+                SpawnBodySequenceCommand(false, true); // submit what was on the table
             }
             UIManager.Instance.OnStopWorkday();
             _workDoneForDay = true;

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8813346732337901822}
+  - component: {fileID: 2702985212595445496}
   m_Layer: 0
   m_Name: Receptionist
   m_TagString: Untagged
@@ -32,6 +33,19 @@ Transform:
   - {fileID: 7929093222860525910}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2702985212595445496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9212611515492491622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96fe75d9950babc40ae08cf5e7b02562, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.Characters.Receptionist.Receptionist
+  _receptionChair: {fileID: 5732532166787010835}
 --- !u!1001 &7603049495771903677
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1028,6 +1042,12 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 4486231679307863564}
   m_SourcePrefab: {fileID: 100100000, guid: 838308a9f87c6d142b858eff258740de, type: 3}
+--- !u!1 &5732532166787010835 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6481385088861509714, guid: 838308a9f87c6d142b858eff258740de,
+    type: 3}
+  m_PrefabInstance: {fileID: 7603049495771903677}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &7296426138467781612 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 838308a9f87c6d142b858eff258740de,

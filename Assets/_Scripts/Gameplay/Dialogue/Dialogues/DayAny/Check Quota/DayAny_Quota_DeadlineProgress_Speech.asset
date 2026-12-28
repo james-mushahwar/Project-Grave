@@ -33,20 +33,3 @@ MonoBehaviour:
       _character: 2
       _animationType: 1
       _loop: 0
-  - _text: A promise is a promise, here.../DEADLINE_REWARD_SHOW Enjoy what you can
-      with this /DEADLINE_REWARD_HIDE
-    _receiveInput: 0
-    _isSkipable: 0
-    _isAuto: 1
-    _instantText: 0
-    _textSpeed: 50
-    _fasterTextSpeed: 16
-    _startOfPhraseWait: 0.1
-    _endOfPhraseWait: 1.5
-    _closeTextBox: 1
-    _requireInputToFinish: 1
-    _playAnimAtEnd: 0
-    _characterAnimation:
-      _character: 0
-      _animationType: 0
-      _loop: 0

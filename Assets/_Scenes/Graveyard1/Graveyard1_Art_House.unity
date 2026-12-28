@@ -193,25 +193,6 @@ Transform:
   - {fileID: 919625571}
   m_Father: {fileID: 250375177}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!1 &29471590 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 9212611515492491622, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
-    type: 3}
-  m_PrefabInstance: {fileID: 5722655526706518271}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &29471592
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 29471590}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96fe75d9950babc40ae08cf5e7b02562, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.Characters.Receptionist.Receptionist
-  _receptionChair: {fileID: 0}
 --- !u!1 &32871175
 GameObject:
   m_ObjectHideFlags: 0
@@ -15346,11 +15327,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 9212611515492491622, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 29471592}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7a9bb1fa346a7c34e981b5157d3c589c, type: 3}
 --- !u!4 &6518824173449104149 stripped
 Transform:
