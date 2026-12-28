@@ -36,8 +36,12 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
         [SerializeField]
         private List<BodyPartMorgueContract> _premadeBodyPartContracts_Hard;
 
-        public T GetMorgueContract<T>(EContractDifficulty difficulty = EContractDifficulty.None) where T : MorgueContract, new()
+        public T GetMorgueContract<T>(SeededRandom random, EContractDifficulty difficulty = EContractDifficulty.None) where T : MorgueContract, new()
         {
+            if (random == null)
+            {
+                throw new System.ArgumentNullException(nameof(random));
+            }
             if (difficulty == EContractDifficulty.None)
             {
                 return null;
@@ -49,12 +53,17 @@ namespace _Scripts.Gameplay.Architecture.Contracts {
                 return null;
             }
 
-            int randomIndex = Random.Range(0, contracts.Count);
+            int randomIndex = random.Range(0, contracts.Count);
             Debug.Log("Chosen contract index is:" + randomIndex);
 
             T contract = (contracts[randomIndex]);
 
             return (T)contract.Clone();
+        }
+
+        public bool HasMorgueContracts<T>(EContractDifficulty difficulty) where T : MorgueContract
+        {
+            return GetContracts<T>(difficulty).Count > 0;
         }
 
         public List<ScriptableDeadlineContract> GetDeadlineContracts()

@@ -183,7 +183,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         [SerializeField]
         private GameObject _deadlineRewardObject;
 
-        private int _maxReserveContracts = 5;
         private int _maxSelectableContracts = 3; // e.g. only 3 pages at any given time to show up to 3 contracts maximum
         public int MaxSelectableContracts
         {
@@ -377,7 +376,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
 
         private Coroutine _showPortableContractSequence;
         public bool IsClosingContractChoice { get; private set; }
-        private EContractDifficulty[][] _contractDifficulty = new EContractDifficulty[5][];
 
         //Settings
         [SerializeField]
@@ -474,22 +472,6 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                     Debug.LogError("No deadline contracts configured on " + name, this);
                 }
             }
-
-            for (int i = 0; i < _contractDifficulty.Length; i++)
-            {
-                _contractDifficulty[i] = new EContractDifficulty[10]; // Each row gets 10 columns
-            }
-
-            _contractDifficulty[0][0] = EContractDifficulty.Easy;
-            _contractDifficulty[0][1] = EContractDifficulty.Easy;
-            _contractDifficulty[0][2] = EContractDifficulty.Easy;
-            _contractDifficulty[0][3] = EContractDifficulty.Easy;
-            _contractDifficulty[0][4] = EContractDifficulty.Easy;
-
-            _contractDifficulty[1] = _contractDifficulty[0];
-            _contractDifficulty[2] = _contractDifficulty[0];
-            _contractDifficulty[3] = _contractDifficulty[0];
-            _contractDifficulty[4] = _contractDifficulty[0];
 
             List<ContractActor> contractDisplays = FindObjectsByType<ContractActor>(FindObjectsSortMode.None).ToList();
             foreach (var contractDisplay in contractDisplays)
@@ -757,18 +739,16 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         {
             if (_usePremadeContracts)
             {
-                int dayCount = MorgueManager.Instance.DayCount - 1;
+                RunSeedManager seedManager = RunSeedManager.Instance;
+                EChapter chapter = ProgressManager.Instance.Chapter;
+                int day = MorgueManager.Instance.DayCount;
+                int maxReserveContracts = seedManager.GetContractReserveCount(chapter);
 
-                for (int i = _reserveContracts.Count; i < _maxReserveContracts; i++)
+                for (int i = _reserveContracts.Count; i < maxReserveContracts; i++)
                 {
-                    int index = i;
-
-                    UnityEngine.Random.InitState(i * MorgueManager.Instance.DayCount);
-
-                    EContractDifficulty difficulty = _contractDifficulty[dayCount][index];
-
                     //get full body contracts
-                    MorgueContract newContract = _contractCollection.GetMorgueContract<MorgueContract>(difficulty);
+                    SeededRandom random = seedManager.CreateBodyContractStream(chapter, day, i);
+                    MorgueContract newContract = GetSeededContract<MorgueContract>(chapter, random);
 
                     if (newContract != null)
                     {
@@ -798,10 +778,8 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                     if (_hookContractDisplay.Contract == null || _hookContractDisplay.Contract.IsCompleted())
                     {
                         // new hook contract
-                        UnityEngine.Random.InitState(MorgueManager.Instance.DayCount);
-
-                        EContractDifficulty difficulty = _contractDifficulty[dayCount][0];
-                        BodyPartMorgueContract newContract = _contractCollection.GetMorgueContract<BodyPartMorgueContract>(difficulty);
+                        SeededRandom random = seedManager.CreateHookContractStream(chapter, day);
+                        BodyPartMorgueContract newContract = GetSeededContract<BodyPartMorgueContract>(chapter, random);
 
                         _hookContractDisplay.DisplayContract(newContract);
                     }
@@ -809,6 +787,18 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             }
 
             RefreshContracts();
+        }
+
+        private T GetSeededContract<T>(EChapter chapter, SeededRandom random) where T : MorgueContract, new()
+        {
+            EContractDifficulty difficulty = RunSeedManager.Instance.GetContractDifficulty(
+                chapter,
+                random.CreateStream("difficulty"),
+                _contractCollection.HasMorgueContracts<T>(EContractDifficulty.Easy),
+                _contractCollection.HasMorgueContracts<T>(EContractDifficulty.Medium),
+                _contractCollection.HasMorgueContracts<T>(EContractDifficulty.Hard));
+
+            return _contractCollection.GetMorgueContract<T>(random.CreateStream("template"), difficulty);
         }
 
         public void RefreshContracts()

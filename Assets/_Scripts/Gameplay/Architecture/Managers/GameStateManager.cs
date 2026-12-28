@@ -23,6 +23,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         [SerializeField] private MasterProjectSettings _masterProjectSettings;
 
         [Header("Managers")]
+        [SerializeField] private RunSeedManager _runSeedManagerPrefab;
         [SerializeField] private AudioManager _audioManagerPrefab;
         [SerializeField] private CameraManager _cameraManagerPrefab;
         [SerializeField] private InputManager _inputManagerPrefab;
@@ -111,6 +112,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
         private void CreateManagers()
         {
+            _managers.Add(GameObject.Instantiate(_runSeedManagerPrefab, this.transform));
             _managers.Add(GameObject.Instantiate(_inputManagerPrefab, this.transform));
             _managers.Add(GameObject.Instantiate(_audioManagerPrefab, this.transform));
             _managers.Add(GameObject.Instantiate(_uiManagerPrefab, this.transform));
