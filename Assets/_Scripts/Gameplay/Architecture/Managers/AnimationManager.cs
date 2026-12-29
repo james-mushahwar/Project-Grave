@@ -277,6 +277,16 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 _trapDoorCharacterAnimator.QueueReveal();
                 return;
             }
+            else if (stimulus == EMorgueStimulus.Chapter1_CompletedDeadlines || stimulus == EMorgueStimulus.DayEvent_StartNightShift)
+            {
+                _trapDoorCharacterAnimator.ShowCandleOnFloor(true);
+                return;
+            }
+            else if (stimulus == EMorgueStimulus.DayEvent_EndNightShift)
+            {
+                _trapDoorCharacterAnimator.ShowCandleOnFloor(false);
+                return;
+            }
         }
 
         #region Tweening

@@ -346,7 +346,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.DayAny_EndOfWorkingDay_DeadlineQuota, EndOfWorkingDay_DeadlineBalanceCheck);
 
-            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Chapter1_NightShiftReveal_Reveal, Chapter1_RevealNightShift_Explanation);
+            ActionSequenceManager.Instance.TryAssignEventRoutine(EActionSequenceEvent.Chapter1_AllDeadlinesFinished_Summary, Chapter1_AllDeadlinesFinished_Explanation);
 
             if (GameStateManager.Instance.IsPlayingFullGame)
             {
@@ -1232,6 +1232,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             _isNightShift = true;
             ContractsManager.Instance.OnShiftChanged();
+            
             return true;
         }
 
@@ -1251,6 +1252,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
 
             _workTimeActive = true;
             _workTimeRemaining = _workDuration;
+            AnimationManager.Instance.OnStimulusReceived(EMorgueStimulus.DayEvent_EndNightShift);
             UIManager.Instance.OnStartWorkday();
             return true;
         }
@@ -1323,6 +1325,7 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 {
                     DialogueManager.Instance.TryPlayDialogue(EDialogueEvent.DayAny_EndWorkReceptionist_Speech);
                 }
+                AnimationManager.Instance.OnStimulusReceived(EMorgueStimulus.DayEvent_StartNightShift);
             }
             return true;
         }
@@ -1464,9 +1467,9 @@ namespace _Scripts.Gameplay.Architecture.Managers{
         #endregion
 
         #region Chapter 1
-        private IEnumerator Chapter1_RevealNightShift_Explanation()
+        private IEnumerator Chapter1_AllDeadlinesFinished_Explanation()
         {
-            EDialogueEvent dialogueEvent = EDialogueEvent.Chapter1_RevealNightShift_Explanation;
+            EDialogueEvent dialogueEvent = EDialogueEvent.Chapter1_AllDeadlinesFinished_Speech;
 
             if (!DialogueManager.Instance.TryPlayDialogue(dialogueEvent))
             {
@@ -1478,11 +1481,8 @@ namespace _Scripts.Gameplay.Architecture.Managers{
                 yield return null;
             }
 
-            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+            //show candle on floor and note
 
-            StartCoroutine(pc.PlayerPickupItem(ECollectibleItem.Candle));
-
-            Debug.Log("Player received candle");
 
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
         }

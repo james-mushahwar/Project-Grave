@@ -53,7 +53,9 @@ namespace _Scripts._Game.Dialogue{
 
 
 //Chapters
-        Chapter1_RevealNightShift_Explanation = 100000,
+
+        Chapter1_AllDeadlinesFinished_Speech = 100000,
+        Chapter1_RevealNightShift_Explanation,
 
    
         COUNT

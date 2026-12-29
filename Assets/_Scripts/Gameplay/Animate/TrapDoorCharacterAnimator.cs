@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using _Scripts._Game.Dialogue;
 using _Scripts.Gameplay;
 using _Scripts.Gameplay.Architecture.Managers;
+using _Scripts.Gameplay.Player.Controller;
 using UnityEngine;
 
 namespace _Scripts.Gameplay.Animate
@@ -17,6 +18,8 @@ namespace _Scripts.Gameplay.Animate
     public class TrapDoorCharacterAnimator : BaseNPCAnimator
     {
         [SerializeField] private TrapDoor _trapDoor;
+
+        [SerializeField] private GameObject _candleOnFloor;
 
         [SerializeField]
         private EDialogueEvent _revealDialogueEvent;
@@ -97,6 +100,12 @@ namespace _Scripts.Gameplay.Animate
                 }                  
             }
 
+            PlayerController pc = PlayerManager.Instance.CurrentPlayerController;
+
+            StartCoroutine(pc.PlayerPickupItem(ECollectibleItem.Candle));
+
+            Debug.Log("Player received candle");
+
             _hasRevealed = true;
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
         }
@@ -104,6 +113,14 @@ namespace _Scripts.Gameplay.Animate
         private void OnInteractAction()
         {
             
+        }
+
+        public void ShowCandleOnFloor(bool set)
+        {
+            if (_candleOnFloor)
+            {
+                _candleOnFloor.SetActive(set);
+            }
         }
     }
 }

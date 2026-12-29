@@ -437,23 +437,23 @@ namespace _Scripts.Gameplay.ActionSequence {
             if (ProgressManager.Instance == null || ProgressManager.Instance.Chapter != EChapter.Chapter1)
                 return;
 
-            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_NightShiftReveal))
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_AllDeadlinesFinished))
             {
                 Debug.LogWarning("Cannot start the Chapter 1 completed deadlines sequence");
             }
         }
 
-        public void Chapter1_CompletedDeadlines_Reveal_Event()
+        public void Chapter1_CompletedDeadlines_Event()
         {
             if (!ActionSequenceManager.Instance.TryPauseActionSequence(ActionSequenceSettings.ActionSequenceEvent, EActionSequencePauseReason.Dialogue))
             {
-                Debug.LogError("Cannot pause the Chapter 1 night shift reveal sequence for the reveal");
+                Debug.LogError("Cannot pause the Chapter 1 all deadlines finished sequence for the event");
                 return;
             }
 
-            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_NightShiftReveal_Reveal))
+            if (!ActionSequenceManager.Instance.TryPlayActionSequence(EActionSequenceEvent.Chapter1_AllDeadlinesFinished_Summary))
             {
-                Debug.LogError("Cannot start the Chapter 1 night shift reveal sequence");
+                Debug.LogError("Cannot start the Chapter 1 all deadlines finished summary sequence");
                 ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.Dialogue);
             }
         }

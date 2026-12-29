@@ -4310,7 +4310,7 @@ GameObject:
   - component: {fileID: 694617675}
   - component: {fileID: 694617670}
   m_Layer: 0
-  m_Name: Timeline_Chapter1_RevealNighShift
+  m_Name: Timeline_Chapter1_CompletedAllDeadlines
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4353,7 +4353,7 @@ MonoBehaviour:
         - m_Target: {fileID: 694617675}
           m_TargetAssemblyTypeName: _Scripts.Gameplay.ActionSequence.TimelineActionSequence,
             Assembly-CSharp
-          m_MethodName: Chapter1_CompletedDeadlines_Reveal_Event
+          m_MethodName: Chapter1_CompletedDeadlines_Event
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
@@ -4399,7 +4399,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c326a8f33ea0544a80821936d6e98be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.General.Identification.RuntimeID
-  _defaultID: 1ec9dc62-d851-4a34-b918-289050442acb
+  _defaultID: 2eb67508-b054-4b64-a53e-9d7a9f564243
 --- !u!320 &694617677
 PlayableDirector:
   m_ObjectHideFlags: 0

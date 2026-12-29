@@ -47,9 +47,14 @@ namespace _Scripts.Org
 
         //DayEvents
         DayEvent_StartDay = 10000,
-
+        DayEvent_StartNightShift = 15000,
+        DayEvent_EndNightShift,
         //Item unlocks
         Item_Unlock_TrapDoorKey = 20000,
+
+        //Chapters
+        Chapter1_CompletedDeadlines = 30000,
+
         COUNT
     }
     public interface IMorgueReactable

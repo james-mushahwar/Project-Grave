@@ -58,7 +58,10 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_TrapDoor_Close,
 
         //Chapter 1
-        Chapter1_NightShiftReveal = 12000,
+
+        Chapter1_AllDeadlinesFinished = 12000,
+        Chapter1_AllDeadlinesFinished_Summary,
+        Chapter1_NightShiftReveal = 13000,
         Chapter1_NightShiftReveal_Reveal,
     }
 
