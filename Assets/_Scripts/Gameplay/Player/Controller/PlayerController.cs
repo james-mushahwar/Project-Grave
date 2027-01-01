@@ -1732,7 +1732,7 @@ namespace _Scripts.Gameplay.Player.Controller{
                         mpi.Game.Select.started += OnHourglass_Select;
                         mpi.Game.Back.started += OnHourglass_Back;
 
-                        MorgueManager.Instance.Receptionist.ToggleHidden(true, true);
+                        //MorgueManager.Instance.Receptionist.ToggleHidden(true, true);
 
                         SetLeftArmVisible(false);
 
@@ -1828,7 +1828,7 @@ namespace _Scripts.Gameplay.Player.Controller{
                         mpi.Game.Select.started -= OnHourglass_Select;
                         mpi.Game.Back.started -= OnHourglass_Back;
 
-                        MorgueManager.Instance.Receptionist.ToggleHidden(false, true);
+                        //MorgueManager.Instance.Receptionist.ToggleHidden(false, true);
 
                         SetLeftArmVisible(true);
 

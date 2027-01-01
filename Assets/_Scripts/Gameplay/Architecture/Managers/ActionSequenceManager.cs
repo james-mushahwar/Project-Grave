@@ -386,14 +386,14 @@ namespace _Scripts.Gameplay.Architecture.Managers {
             else if (seqEvent == EActionSequenceEvent.DayAny_EndOfDayQuotaCheck)
             {
                 canPlay = !isTutorialDay && MorgueManager.Instance.WorkdDoneForDay &&
-                    _quotaCheckCompletedDay != MorgueManager.Instance.DayCount &&
-                    !IsPlayingActionSequence(seqEvent);
+                    _previousMajorActionSequence == EActionSequenceEvent.DayAny_FinishWork &&
+                    _quotaCheckCompletedDay != MorgueManager.Instance.DayCount;
             }
             else if (seqEvent == EActionSequenceEvent.Chapter1_NightShiftReveal)
             {
                 canPlay = ProgressManager.Instance.Chapter == EChapter.Chapter1;
             }
-            else if (seqEvent == EActionSequenceEvent.DayAny_GoToSleep && isTutorialDay)
+            else if ((seqEvent == EActionSequenceEvent.DayAny_GoToSleep || seqEvent == EActionSequenceEvent.DayAny_ChooseDeadline) && isTutorialDay)
             {
                 canPlay = false;
             }
@@ -418,7 +418,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
                 canPlay = MorgueManager.Instance.DayCount == 1 && (JustStartedDay);
             }
 
-            return canPlay && GameStateManager.Instance.IsPlayingFullGame;
+            return canPlay && !IsPlayingActionSequence(seqEvent) && GameStateManager.Instance.IsPlayingFullGame;
         }
 
         public bool TryPlayActionSequence(EActionSequenceEvent actionSeqEvent)

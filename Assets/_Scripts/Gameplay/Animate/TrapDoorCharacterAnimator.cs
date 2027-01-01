@@ -107,6 +107,7 @@ namespace _Scripts.Gameplay.Animate
             Debug.Log("Player received candle");
 
             _hasRevealed = true;
+            
             ActionSequenceManager.Instance.TryUnpauseActionSequence(EActionSequencePauseReason.PlayerInteraction);
         }
         

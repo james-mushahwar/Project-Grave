@@ -272,8 +272,6 @@ GameObject:
   - component: {fileID: 76989791}
   - component: {fileID: 76989790}
   - component: {fileID: 76989789}
-  - component: {fileID: 76989794}
-  - component: {fileID: 76989793}
   - component: {fileID: 76989795}
   - component: {fileID: 76989797}
   - component: {fileID: 76989796}
@@ -368,43 +366,6 @@ Transform:
   - {fileID: 518436976}
   m_Father: {fileID: 250375177}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &76989793
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76989788}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 502
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 2.0999985}
-  m_Center: {x: 0, y: 0, z: 0.049999237}
---- !u!114 &76989794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 76989788}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b5237f1934d00346b2e8d34d655f722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.ActionSequence.CollisionTriggerActionSequence
-  _onPlayerEnter_ActionSequenceEvent: 102
-  _previousActionSequenceEventCondition: 0
-  _playDialogue: 0
-  _dialogueEvent: 0
 --- !u!54 &76989795
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3817,8 +3778,6 @@ GameObject:
   m_Component:
   - component: {fileID: 614762570}
   - component: {fileID: 614762579}
-  - component: {fileID: 614762576}
-  - component: {fileID: 614762575}
   - component: {fileID: 614762574}
   - component: {fileID: 614762573}
   - component: {fileID: 614762581}
@@ -3900,43 +3859,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 126
   m_CollisionDetection: 0
---- !u!65 &614762575
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 614762569}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 502
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 2.0999985}
-  m_Center: {x: 0, y: 0, z: 0.049999237}
---- !u!114 &614762576
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 614762569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b5237f1934d00346b2e8d34d655f722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.ActionSequence.CollisionTriggerActionSequence
-  _onPlayerEnter_ActionSequenceEvent: 10003
-  _previousActionSequenceEventCondition: 10002
-  _playDialogue: 0
-  _dialogueEvent: 0
 --- !u!114 &614762579
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5606,8 +5528,6 @@ GameObject:
   - component: {fileID: 958084609}
   - component: {fileID: 958084608}
   - component: {fileID: 958084607}
-  - component: {fileID: 958084606}
-  - component: {fileID: 958084605}
   - component: {fileID: 958084604}
   - component: {fileID: 958084603}
   - component: {fileID: 958084610}
@@ -5680,43 +5600,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 126
   m_CollisionDetection: 0
---- !u!65 &958084605
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 958084598}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 502
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 2.0999985}
-  m_Center: {x: 0, y: 0, z: 0.049999237}
---- !u!114 &958084606
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 958084598}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b5237f1934d00346b2e8d34d655f722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.ActionSequence.CollisionTriggerActionSequence
-  _onPlayerEnter_ActionSequenceEvent: 10007
-  _previousActionSequenceEventCondition: 0
-  _playDialogue: 0
-  _dialogueEvent: 0
 --- !u!114 &958084607
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7595,8 +7478,6 @@ GameObject:
   - component: {fileID: 1203060374}
   - component: {fileID: 1203060373}
   - component: {fileID: 1203060377}
-  - component: {fileID: 1203060372}
-  - component: {fileID: 1203060371}
   - component: {fileID: 1203060370}
   - component: {fileID: 1203060369}
   - component: {fileID: 1203060366}
@@ -7715,43 +7596,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 126
   m_CollisionDetection: 0
---- !u!65 &1203060371
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1203060365}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 502
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 2.0999985}
-  m_Center: {x: 0, y: 0, z: 0.049999237}
---- !u!114 &1203060372
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1203060365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4b5237f1934d00346b2e8d34d655f722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.ActionSequence.CollisionTriggerActionSequence
-  _onPlayerEnter_ActionSequenceEvent: 107
-  _previousActionSequenceEventCondition: 0
-  _playDialogue: 0
-  _dialogueEvent: 0
 --- !u!114 &1203060373
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12293,6 +12137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_Scripts.Gameplay.Animate.TrapDoorCharacterAnimator
   _animator: {fileID: 1854672710}
   _trapDoor: {fileID: 988806771}
+  _candleOnFloor: {fileID: 0}
   _revealDialogueEvent: 1000
 --- !u!95 &1854672710
 Animator:
@@ -15123,6 +14968,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Size.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 2.69
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Size.z
+      value: 1.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Center.x
+      value: -0.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Center.y
+      value: 1.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_Center.z
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 4815162342108151623, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
+        type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7929093222860525910, guid: 7a9bb1fa346a7c34e981b5157d3c589c,
         type: 3}
       propertyPath: m_LocalRotation.x
