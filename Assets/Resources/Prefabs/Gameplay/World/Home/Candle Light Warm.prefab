@@ -31,7 +31,8 @@ Transform:
   m_LocalPosition: {x: 0.31, y: 1.855, z: -0.937}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5310742896135200417}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 60, y: 0, z: -90}
 --- !u!108 &2190364410237490261
@@ -154,3 +155,35 @@ MonoBehaviour:
     _value: 0
     _duration: 0
     _ease: 0
+  _handTarget: {fileID: 5310742896135200417}
+--- !u!1 &7142086359204815933
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5310742896135200417}
+  m_Layer: 0
+  m_Name: Candle_handIK_ctrl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5310742896135200417
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7142086359204815933}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.11117, y: -0.66469, z: -0.38311, w: -0.6317}
+  m_LocalPosition: {x: 0, y: 0, z: -0.12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1314408496903700796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

@@ -48,6 +48,7 @@ namespace _Scripts.Gameplay.Architecture.Managers {
         DayAny_ChooseDeadline_Summary,
 
         DayAny_UsePulley = 10100,
+        DayAny_LightCandle,
 
         //Trap door action sequences
         DayAny_TrapDoorCharacter_FirstReveal = 11000,
